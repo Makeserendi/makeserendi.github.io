@@ -1,0 +1,185 @@
+/* 채택 DS — 「숫자가 먼저 + 밝은 서가」
+   후보 Z(비용 숫자판 · 포커스 분리 · 어두운 면 글자)에 후보 X의 사진 화면(흰 바탕 · 둥근 카드 · 넓은 세로 간격)과
+   후보 Y의 서식 크기(48 · 14) · 접수 번호 도장을 더했다.
+   이 파일이 유일한 값의 원천이다. CSS 변수만 둔다. 화면 CSS는 var(--…)만 쓴다.
+
+   :root                     공개 화면(홈 · 검색 · 상세 · 요청서): 흰 바탕, 둥근 모서리
+   [data-zone="office"]      관리자 · 비용 화면: 회녹색 바탕, 각진 모서리. 같은 이름이 바뀐다
+   [data-size="form"]        서식 화면(촬영 요청서 · 요청서 목록): 누르는 것 48, 가장 작은 글자 14
+   [data-surface="dark"]     어두운 면(제안 띠 · 숫자판 · 일괄 바 · 뷰어 · 토스트): 포커스 고리를 흰색으로
+   prefers-reduced-motion    반짝임 · 회전을 멈춘다 */
+:root {
+  /* ── 색: 바탕 · 면 ───────────────────────── */
+  --color-bg: #FFFFFF;               /* 공개 화면 바탕: 사진 사이가 하얗게 비어 보이게 */
+  --color-surface: #FFFFFF;          /* 카드 · 입력 · 판 */
+  --color-surface-sunken: #F1F3F2;   /* 사진 무대 · 표 머리 · 계기 바탕 */
+  --color-surface-muted: #E3E8E5;    /* 사진 자리(불러오는 중) · 못 누름 버튼 */
+  --color-surface-inverse: #1F2A25;  /* 제안 띠 · 숫자판 · 일괄 바 · 토스트 */
+  --color-overlay: rgba(17, 26, 22, 0.94); /* 확대 뷰어 막 */
+
+  /* ── 색: 글자 3단계 + 어두운 면 글자 ────── */
+  --color-text-1: #111A16;   /* 숫자 · 제목 · 본문 */
+  --color-text-2: #3E4843;   /* 라벨 · 설명 */
+  --color-text-3: #56605B;   /* 단위 · 촬영일 · 가정 (오목 면 5.6:1) */
+  --color-text-inverse: #FFFFFF;
+  --color-inverse-text-2: #B9C4BF;  /* 어두운 면 보조 글자 · 계기 테두리 (숫자판 8.3:1) */
+  --color-inverse-accent: #7BD3A8;  /* 어두운 면 "0원" · 여유 막대 (숫자판 8.3:1) */
+  --color-inverse-danger: #FF9C90;  /* 어두운 면 "예산 넘음" 막대 · 글자 (숫자판 7.4:1) */
+
+  /* ── 색: 경계 ────────────────────────────── */
+  --color-border: #D3DAD6;          /* 칸 나누는 선 (장식) */
+  --color-border-strong: #7F8A85;   /* 입력 · 칩 · 계기 테두리 (흰 면 3.6:1, 회녹색 바탕 3.3:1) */
+
+  /* ── 색: 주색 (짙은 초록 하나) ───────────── */
+  --color-primary: #17684A;         /* 흰 글자 6.7:1 · 받기 · 접수 · 고른 칩 · 절약 */
+  --color-primary-hover: #105239;
+  --color-primary-pressed: #0B3F2C;
+  --color-primary-soft: #E3F1EA;    /* 고른 받기 선택지 · 고른 행 면 */
+  --color-on-primary: #FFFFFF;
+
+  /* ── 색: 포커스 (주색과 다른 파랑) ────────── */
+  --color-focus: #24539A;           /* 흰 면 7.4:1. 고른 것(초록)과 포커스(파랑)를 가른다 */
+  --color-focus-inverse: #FFFFFF;
+  --focus-ring: var(--color-focus); /* 지금 면에서 쓸 고리 색. data-surface="dark"가 바꾼다 */
+
+  /* ── 색: 의미 (fg 글자 · fill 채움 · soft 옅은 면 · edge 막대 · 테두리) ── */
+  --color-danger-fg: #B3261E;
+  --color-danger-fill: #B3261E;
+  --color-danger-soft: #FBE9E7;
+  --color-on-danger: #FFFFFF;
+  --color-warning-fg: #8A4B00;
+  --color-warning-fill: #E8A93A;    /* 아이콘 원 · 어두운 면 막대. 위 글자는 text-1 */
+  --color-warning-edge: #A86A00;    /* 밝은 면 경고 막대 (계기 바탕 3.9:1) */
+  --color-warning-soft: #FFF1D6;
+  --color-success-fg: var(--color-primary);
+  --color-success-soft: var(--color-primary-soft);
+  --color-info-fg: var(--color-focus);
+  --color-info-soft: #E8EEF8;
+
+  /* ── 색: 촬영 요청 상태 (칩 = 색 + 모양 + 낱말) ── */
+  --status-received-fg: var(--color-warning-fg);   --status-received-bg: var(--color-warning-soft);  /* 접수 · 빈 원 */
+  --status-review-fg: var(--color-info-fg);        --status-review-bg: var(--color-info-soft);       /* 검토 중 · 반원 */
+  --status-scheduled-fg: #5E3A94;                  --status-scheduled-bg: #F1EAFA;                   /* 일정 확정 · 마름모 */
+  --status-done-fg: var(--color-primary);          --status-done-bg: var(--color-primary-soft);      /* 촬영 완료 · 네모 */
+  --status-rejected-fg: var(--color-text-2);       --status-rejected-bg: var(--color-surface-sunken);/* 반려 · 가로줄 */
+
+  /* ── 색: 비용 계기 (밝은 면) — 채움은 바탕 대비 3:1 이상, 바탕엔 3:1 테두리 ── */
+  --meter-track: var(--color-surface-sunken);
+  --meter-edge: var(--color-border-strong);
+  --meter-fill: var(--color-primary);
+  --meter-warn: var(--color-warning-edge);
+  --meter-over: var(--color-danger-fill);
+  --meter-mark: var(--color-text-1);
+
+  /* ── 글꼴 (6단계) ───────────────────────── */
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --num-style: tabular-nums;
+  --text-xs: 13px;   /* 촬영일 · 단위 · 가정 (서식 화면은 14) */
+  --text-sm: 15px;   /* 본문 · 입력 · 금액 줄 */
+  --text-md: 18px;   /* 소제목 · 용도 이름 · 검색어 */
+  --text-lg: 24px;   /* 화면 제목 · 50TB 답 */
+  --text-xl: 36px;   /* 계산기 합계 · 접수 번호 */
+  --text-2xl: 56px;  /* 이번 달 예상 비용 */
+  --leading-tight: 1.2;
+  --leading-body: 1.55;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+  --tracking-title: -0.02em;
+
+  /* ── 간격 8단계 (4의 배수) ──────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;   /* 사진 격자 세로 간격 */
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* ── 선 · 포커스 ─────────────────────────── */
+  --line: 1px;
+  --line-strong: 2px;
+  --line-stamp: 4px;   /* 접수 번호 도장 이중선 */
+  --focus-width: 3px;
+  --focus-offset: 2px;
+
+  /* ── 모서리 3단계 (공개 화면) · 그림자 2단계 ── */
+  --radius-sm: 6px;    /* 입력 · 버튼 · 칩 */
+  --radius-md: 10px;   /* 사진 카드 · 받기 선택지 */
+  --radius-lg: 16px;   /* 판 · 숫자판 · 뷰어 */
+  --radius-pill: 999px;
+  --shadow-1: 0 0 0 1px rgba(17, 26, 22, 0.08);
+  --shadow-2: 0 12px 28px rgba(17, 26, 22, 0.18), 0 2px 6px rgba(17, 26, 22, 0.08);
+
+  /* ── 움직임 ─────────────────────────────── */
+  --dur-fast: 140ms;
+  --dur-slow: 1400ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-repeat: infinite;
+
+  /* ── 크기 ───────────────────────────────── */
+  --touch-min: 44px;   /* 누를 수 있는 모든 것 (서식 화면 48) */
+  --touch-lg: 56px;    /* 홈 검색창 · 받기 · 접수 */
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 40px;
+  --mark: 8px;         /* 상태칩 모양 표식 */
+  --meter-h: 16px;     /* 계기 막대 두께 */
+
+  /* ── 사진 ───────────────────────────────── */
+  --row-h: 200px;          /* 결과 격자 한 줄 목표 높이. 사진은 원본 비율 그대로 줄을 채운다 */
+  --row-tail-grow: 12;     /* 마지막 줄이 늘어나지 않게 하는 빈 칸의 늘어남 몫 */
+  --cover-ratio: 4 / 3;    /* 자르는 것은 카테고리 대표 사진뿐 */
+  --thumb-w: 80px;         /* 올릴 목록 미리보기 폭 (비율 유지) */
+  --detail-max-h: 640px;   /* 상세 사진 최대 높이 (세로 사진도 잘리지 않음) */
+  --viewer-h: 760px;       /* 뷰어 사진 최대 높이 (1440×900 전체 화면에서 사진 폭 80% 이상) */
+
+  /* ── 배치 ───────────────────────────────── */
+  --layout-max: 1280px;
+  --layout-form: 640px;
+  --layout-toast: 420px;
+  --layout-search: 760px;
+  --layout-label: 132px;
+  --layout-amount: 9.5em;     /* 오른쪽 금액 열 고정폭 */
+  --layout-table-min: 760px;  /* 넓은 표는 이 폭 아래에서 칸 안 가로 스크롤 */
+}
+
+/* 관리자 · 비용 화면: 회녹색 바탕, 각진 모서리 */
+[data-zone="office"] {
+  --color-bg: #F2F4F3;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+}
+
+/* 서식 화면: 오래 입력하는 화면은 한 단계 크게 */
+[data-size="form"] {
+  --touch-min: 48px;
+  --text-xs: 14px;
+}
+
+[data-surface="dark"] {
+  --focus-ring: var(--color-focus-inverse);
+  --meter-track: var(--color-surface-inverse);
+  --meter-edge: var(--color-inverse-text-2);
+  --meter-fill: var(--color-inverse-accent);
+  --meter-warn: var(--color-warning-fill);
+  --meter-over: var(--color-inverse-danger);
+  --meter-mark: var(--color-text-inverse);
+}
+
+@media (max-width: 30em) {
+  :root { --row-h: 120px; }
+}
+
+@media (max-width: 22.5em) {
+  :root { --row-h: 100px; }   /* 320 폭에서도 가로 사진 두 장이 한 줄에 */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --motion-repeat: 0;
+  }
+}

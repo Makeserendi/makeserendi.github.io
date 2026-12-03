@@ -1,424 +1,361 @@
-/* 홈페이지 쪽 화면: 홈, 검색, 사진 상세, 촬영 요청서 */
-(function () {
-  'use strict';
-  var esc = UI.esc, $ = UI.$, $$ = UI.$$, icon = UI.icon;
-  var CATS = DATA.CATEGORIES;
-  function catName(id) { var c = CATS.find(function (x) { return x.id === id; }); return c ? c.name : ''; }
+/* 공개 화면: 아카이브(홈) · 검색 · 사진 상세 · 촬영 요청서 — 홈페이지 안의 한 메뉴 */
+var Public = (function () {
+  var esc = UI.esc, $ = UI.$, $$ = UI.$$;
+  var ctx = { list: [] }; // 상세의 이전 · 다음에 쓸 목록
 
-  var POPULAR = ['야경', '행사', '프로필', '바다', '노을', '건축', '꽃', '안개'];
-  var lastList = null; /* 상세에서 이전·다음으로 넘길 목록 */
-
-  function header(active) {
-    return '<header class="site-head" id="sitehead"><div class="head-inner">' +
-      '<a class="logo" href="#/"><span class="logo-mark" aria-hidden="true"></span>사진 아카이브</a>' +
-      '<nav class="nav" aria-label="주요 메뉴">' +
-      '<a href="#/" class="hide-sm' + (active === 'home' ? ' on' : '') + '">홈</a>' +
-      '<a href="#/search"' + (active === 'search' ? ' class="on"' : '') + '>아카이브</a>' +
-      '<a href="#/request"' + (active === 'request' ? ' class="on"' : '') + '>촬영 요청</a>' +
-      '</nav>' +
-      (active === 'home' || active === 'search' ? '<span style="margin-left:auto"></span>' :
-        '<form class="searchbox head-search" data-search>' + icon('search') + '<input type="search" name="q" placeholder="키워드로 사진 찾기" aria-label="키워드 검색"></form>') +
-      '<a class="btn sm head-admin" href="#/admin">관리자</a>' +
-      '</div></header>';
+  function searchForm(q, isHome) {
+    return '<form class="search" role="search"' + (isHome ? ' data-testid="home-search"' : '') + ' data-search-form>' +
+      '<span class="ico" aria-hidden="true">⌕</span><label class="sr" for="q">키워드로 사진 찾기</label>' +
+      '<input id="q" name="q" type="search" autocomplete="off" placeholder="키워드로 찾기 · 예: 벚꽃축제, 계단" value="' + esc(q || '') + '" data-testid="search-input" data-demo-keyword="벚꽃|축제">' +
+      '<button class="btn btn-primary" type="submit" data-testid="search-submit">찾기</button></form>';
   }
-  function footer() {
-    return '<footer class="site-foot"><div class="wrap"><span>사진 아카이브 · 제안용 시제품</span><span>화면의 사진은 모두 코드로 그린 예시 이미지입니다.</span></div></footer>';
-  }
-
-  function bindSearchForms(root) {
-    $$('form[data-search]', root).forEach(function (f) {
-      f.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var q = f.q.value.trim();
-        location.hash = '#/search' + (q ? '?q=' + encodeURIComponent(q) : '');
-      });
+  function wireSearch(root, cat) {
+    var f = $('[data-search-form]', root); if (!f) return;
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var q = $('#q', f).value.trim();
+      location.hash = '#/search?q=' + encodeURIComponent(q) + (cat ? '&cat=' + cat : '');
     });
   }
+  function kwChip(k, testid) { return '<a class="chip kw" href="#/search?q=' + encodeURIComponent(k) + '"' + (testid ? ' data-testid="' + testid + '"' : '') + '>' + esc(k) + '</a>'; }
 
-  /* ---------- 홈 ---------- */
+  // ── 아카이브 첫 화면 ──
+  // 순서(PLAN §6): 예시 안내 → 검색창 + 많이 찾는 키워드 → 카테고리 6칸 → 새로 올라온 사진 → 다른 사진 → 촬영 요청.
+  // 1분 둘러보기는 홈에서만, 글 흐름 안(검색창 오른쪽)에 둔다. 사진 · 버튼 위에 뜨지 않는다. 닫으면 작은 버튼으로 접힌다.
+  var TOUR_STEPS = [
+    { href: '#/admin/storage', label: '50TB 월 비용' },
+    { href: '#/search?q=' + encodeURIComponent('벚꽃축제'), label: '키워드로 찾아 원본 받기' },
+    { href: '#/request', label: '촬영 요청 → 일괄 취합' },
+    { href: '#/admin/upload', label: '폴더째 올리기' }
+  ];
+  function tourHtml() {
+    if (Store.tourClosed()) return '<div class="tour-slot"><button class="btn btn-quiet tour-open" type="button" data-tour-open aria-expanded="false">1분 둘러보기 펼치기</button></div>';
+    return '<div class="tour-slot"><aside class="tour tour-inline" data-testid="tour" aria-labelledby="tour-h">' +
+      '<div class="tour-head"><b id="tour-h">1분 둘러보기</b><button class="btn btn-quiet" type="button" aria-label="둘러보기 접기" data-testid="tour-close">접기</button></div>' +
+      '<ol>' + TOUR_STEPS.map(function (t, i) { return '<li data-testid="tour-step" data-step="' + (i + 1) + '"><a href="' + t.href + '">' + esc(t.label) + '</a></li>'; }).join('') + '</ol></aside></div>';
+  }
+  function wireTour(app) {
+    var close = $('[data-testid="tour-close"]', app), open = $('[data-tour-open]', app);
+    var swap = function (focusSel) {
+      var slot = $('.tour-slot', app), tmp = document.createElement('div'); tmp.innerHTML = tourHtml();
+      slot.replaceWith(tmp.firstChild); wireTour(app);
+      var f = $(focusSel, app); if (f) f.focus();
+    };
+    if (close) close.addEventListener('click', function () { Store.closeTour(); swap('[data-tour-open]'); });
+    if (open) open.addEventListener('click', function () { Store.openTour(); swap('[data-testid="tour-close"]'); });
+  }
   function home(app) {
-    var photos = Store.photos();
-    UI.indexPhotos(photos);
-    var pickScenes = ['sea', 'city', 'portrait', 'mountains', 'event', 'flowers', 'architecture', 'forest', 'stilllife', 'dunes'];
-    var used = {};
-    var mos = [];
-    for (var round = 0; round < 3; round++) {
-      pickScenes.forEach(function (s) {
-        var p = photos.find(function (x) { return x.scene === s && !used[x.id] && !x.src; });
-        if (p) { used[p.id] = 1; mos.push(p); }
-      });
-    }
-    var cols = [[], [], []];
-    mos.slice(0, 21).forEach(function (p, i) { cols[i % 3].push(p); });
-    function mtile(p) {
-      return '<a class="mtile" href="#/photo/' + p.id + '" data-pid="' + p.id + '" style="--base:' + p.base + ';aspect-ratio:' + p.ratio.toFixed(3) + '" tabindex="-1"><img alt="" decoding="async"></a>';
-    }
-    var mosaic = cols.map(function (c) { var h = c.map(mtile).join(''); return '<div class="mcol">' + h + h + '</div>'; }).join('');
+    var all = Store.photos();
+    ctx.list = all.map(function (p) { return p.id; });
+    var featured = all.slice(0, 3), rest = all.slice(3);
+    var counts = {}; all.forEach(function (p) { counts[p.cat] = (counts[p.cat] || 0) + 1; });
+    // 카테고리 대표 사진: 그 카테고리에서 가장 많이 받은 예시 사진
+    var covers = {}; SEED_PHOTOS.slice().sort(function (a, b) { return b.downloads - a.downloads; }).forEach(function (p) { if (!covers[p.cat]) covers[p.cat] = p; });
+    var inner =
+      '<section class="arch-hero" aria-labelledby="arch-h"><div class="wrap hero-grid">' +
+        '<div class="hero-main">' +
+          '<p class="crumb"><span>홈</span><span aria-hidden="true">›</span><span>아카이브</span></p>' +
+          '<p class="sample-note" data-testid="home-sample-note">카테고리와 사진은 예시입니다. 귀사 사진과 분류로 바꿉니다.</p>' +
+          '<h1 id="arch-h" tabindex="-1">사진 아카이브 <span class="h-count amt">' + all.length + '장</span></h1>' +
+          searchForm('', true) +
+          '<div class="kw-row"><span class="kw-label">많이 찾는 키워드</span><div class="chips">' + POPULAR.map(function (k) { return kwChip(k, 'popular-keyword'); }).join('') + '</div></div>' +
+        '</div>' +
+        '<nav class="cat-strip" aria-label="카테고리">' + CATEGORIES.map(function (c) {
+          var cv = covers[c.id];
+          var img = cv ? '<img ' + UI.seedImg(cv, '5em') + ' alt="" width="' + cv.tw + '" height="' + cv.th + '" decoding="async">' : '<span class="ph" aria-hidden="true"></span>';
+          return '<a class="cat-card" href="#/search?q=&cat=' + c.id + '" data-testid="category-card" data-cat="' + c.id + '">' + img + '<span class="cat-n"><b>' + c.name + '</b><span class="n amt">' + (counts[c.id] || 0) + '장</span></span></a>';
+        }).join('') + '</nav>' +
+        tourHtml() +
+      '</div></section>' +
+      '<section class="wrap feature" aria-labelledby="feat-h">' +
+        '<div class="sec-row"><h2 id="feat-h">새로 올라온 사진</h2><a class="more" href="#/search?q=">전체 ' + all.length + '장 보기 →</a></div>' +
+        '<div class="frow">' + featured.map(function (p, i) { return UI.photoCard(p, { cls: 'fcard', eager: true, high: i === 0, sizes: '(max-width: 30em) 100vw, 40vw' }); }).join('') + '</div>' +
+      '</section>' +
+      (rest.length ? '<section class="wrap" aria-labelledby="grid-h"><div class="sec-row"><h2 id="grid-h">아카이브의 다른 사진</h2><span class="sample-note">최근 등록 순</span></div>' +
+        '<div class="pgrid">' + rest.map(function (p) { return UI.photoCard(p); }).join('') + '</div></section>' : '') +
+      '<section class="wrap"><div class="ask"><div><h2>찾는 사진이 없나요?</h2><p>날짜와 장소를 적어 촬영을 요청하면 담당자가 일정을 잡아 연락드립니다.</p></div><a class="btn btn-secondary btn-lg" href="#/request">촬영 요청하기</a></div></section>';
+    app.innerHTML = UI.siteShell('archive', inner);
+    wireSearch(app); wireTour(app); UI.hydrate(app);
+  }
 
-    var catCards = CATS.map(function (c) {
-      var inCat = photos.filter(function (p) { return p.cat === c.id; });
-      var cover = inCat.filter(function (p) { return p.scene === c.scenes[c.cover % c.scenes.length] && p.orient !== 'portrait'; }).sort(function (a, b) { return b.views - a.views; })[0] || inCat[0];
-      return '<a class="cat-card" href="#/search?cat=' + c.id + '" data-pid="' + cover.id + '" style="--base:' + cover.base + '"><img alt="" decoding="async">' +
-        '<div class="cat-txt"><div class="en">' + c.en + '</div><b>' + c.name + '</b><span class="n">' + inCat.length + '장 · ' + c.desc + '</span></div></a>';
+  // ── 검색 결과 ──
+  function search(app, q, cat, sort) {
+    sort = sort === 'popular' ? 'popular' : 'new';
+    var list = UI.search(q, cat, sort);
+    ctx.list = list.map(function (p) { return p.id; });
+    var base = UI.search(q, '', sort), counts = {};
+    base.forEach(function (p) { counts[p.cat] = (counts[p.cat] || 0) + 1; });
+    var ws = UI.words(q);
+    var link = function (qq, cc, ss) { return '#/search?q=' + encodeURIComponent(qq) + (cc ? '&cat=' + cc : '') + (ss && ss !== 'new' ? '&sort=' + ss : ''); };
+    var chipsActive = ws.map(function (w, i) {
+      var rest = ws.filter(function (_, j) { return j !== i; }).join(' ');
+      return '<a class="chip rm" href="' + link(rest, cat, sort) + '" data-testid="search-chip" aria-label="키워드 ' + esc(w) + ' 빼기">' + esc(w) + '<span class="x" aria-hidden="true">×</span></a>';
     }).join('');
-
-    var ctaPhoto = photos.find(function (p) { return p.scene === 'event'; });
-    var newCount = photos.filter(function (p) { return p.isNew; }).length;
-
-    app.innerHTML = header('home') +
-      '<section class="hero"><div class="hero-grid"><div>' +
-      '<p class="eyebrow">Photo Archive</p>' +
-      '<h1>필요한 장면을<br><span class="soft">키워드 하나로</span> 찾으세요</h1>' +
-      '<p class="hero-sub">행사, 인물, 공간, 풍경 사진을 카테고리별로 모았습니다. 찾은 사진은 웹용 크기나 원본으로 바로 내려받을 수 있습니다.</p>' +
-      '<form class="searchbox big" data-search role="search">' + icon('search') +
-      '<input type="search" name="q" placeholder="예: 야경, 행사 무대, 바다 노을" aria-label="키워드 검색"><button class="btn primary" type="submit">검색</button></form>' +
-      '<div class="hero-chips"><span class="label">많이 찾는 키워드</span>' +
-      POPULAR.map(function (k) { return '<a class="chip" href="#/search?q=' + encodeURIComponent(k) + '">' + k + '</a>'; }).join('') + '</div>' +
-      '<div class="hero-stats"><div><b>' + UI.num(photos.length) + '</b><span>예시 사진' + (newCount ? ' (새로 올림 ' + newCount + ')' : '') + '</span></div><div><b>' + CATS.length + '</b><span>카테고리</span></div><div><b>50TB</b><span>원본 저장 공간</span></div></div>' +
-      '</div><div class="mosaic" aria-hidden="true">' + mosaic + '</div></div></section>' +
-
-      '<div class="wrap">' +
-      '<section class="sec"><div class="sec-head"><div><h2>카테고리로 둘러보기</h2><p>주제별로 나눠 두어서 키워드가 떠오르지 않아도 찾을 수 있어요.</p></div><a class="more" href="#/search">전체 사진 보기 →</a></div>' +
-      '<div class="cat-grid">' + catCards + '</div></section>' +
-
-      '<section class="sec"><div class="sec-head"><div><h2>최근 등록된 사진</h2><p>새로 올라온 사진부터 보여 드려요.</p></div><a class="more" href="#/search?sort=new">더 보기 →</a></div>' +
-      '<div class="jgrid" id="recent"></div></section>' +
-
-      '<section class="sec how">' +
-      '<div class="how-steps"><h3>이렇게 쓰시면 됩니다</h3>' +
-      '<div class="step"><div class="num">1</div><b>키워드로 찾기</b><p>장소, 행사 이름, 분위기를 입력하거나 카테고리를 고르세요.</p></div>' +
-      '<div class="step"><div class="num">2</div><b>미리보기 확인</b><p>가볍게 만든 미리보기로 빠르게 훑어보고 촬영 정보를 확인합니다.</p></div>' +
-      '<div class="step"><div class="num">3</div><b>크기 골라 받기</b><p>홈페이지·문서용은 웹용 크기, 인쇄·편집용은 원본으로 받으세요.</p></div>' +
-      '</div>' +
-      '<div class="cta-card" data-pid="' + ctaPhoto.id + '"><img alt="" decoding="async"><div><h3>찾는 사진이 없나요?</h3><p>행사나 인물 촬영이 필요하면 요청서를 남겨 주세요. 담당자가 모아서 일정을 잡아 드립니다.</p></div>' +
-      '<a class="btn accent" href="#/request">사진촬영 요청하기</a></div>' +
-      '</section></div>' + footer();
-
-    bindSearchForms(app);
-    UI.lazy(app);
-    var recent = Store.photos().slice().sort(function (a, b) { return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || (a.added < b.added ? 1 : -1); });
-    var grid = new UI.Justified($('#recent'), { maxRows: 3, rowH: function (w) { return w < 640 ? 140 : 230; } });
-    grid.set(recent.slice(0, 40));
-    lastList = recent;
-    return function () { grid.destroy(); };
+    var catChips = CATEGORIES.map(function (c) {
+      var n = counts[c.id] || 0, on = cat === c.id;
+      if (!n && !on) return '<button type="button" class="chip" aria-pressed="false" aria-disabled="true" data-testid="category-chip" data-cat="' + c.id + '">' + c.name + ' <span class="n">0</span></button>';
+      return '<button type="button" class="chip" data-go="' + link(q, on ? '' : c.id, sort) + '" aria-pressed="' + on + '" data-testid="category-chip" data-cat="' + c.id + '">' + c.name + ' <span class="n">' + n + '</span></button>';
+    }).join('');
+    var title = ws.length ? '「' + esc(q.trim()) + '」 검색 결과' : (cat ? UI.catName(cat) + ' 사진' : '모든 사진');
+    var body;
+    if (list.length) body = '<div class="pgrid">' + list.map(function (p) { return UI.photoCard(p); }).join('') + '</div>';
+    else body = '<div class="empty" data-testid="search-empty" role="status"><span class="glyph" aria-hidden="true">⌕</span>' +
+      '<p class="big">「' + esc(q.trim() || UI.catName(cat)) + '」' + (cat && ws.length ? ' · ' + UI.catName(cat) : '') + ' 사진이 없어요</p>' +
+      '<p>띄어쓰기는 상관없어요. 비슷한 키워드로 찾아 보거나, 촬영을 요청해 주세요.</p>' +
+      '<div class="chips center">' + UI.similar(q).map(function (k) { return kwChip(k); }).join('') + '</div>' +
+      '<a class="btn btn-primary" href="#/request?place=' + encodeURIComponent(q.trim()) + '" data-testid="empty-request">이 사진 촬영 요청하기</a></div>';
+    var inner =
+      '<section class="arch-hero compact"><div class="wrap">' +
+        '<p class="crumb"><a href="#/">아카이브</a><span aria-hidden="true">›</span><span>검색</span></p>' +
+        searchForm(q, false) +
+      '</div></section>' +
+      '<section class="wrap results" aria-labelledby="res-h">' +
+        '<h1 id="res-h" class="res-title" tabindex="-1">' + title + '</h1>' +
+        (ws.length ? '<div class="chips active-row"><span class="kw-label">적용한 키워드</span>' + chipsActive + (ws.length > 1 ? '<a class="btn btn-quiet" href="' + link('', cat, sort) + '">모두 지우기</a>' : '') + '</div>' : '') +
+        '<div class="chips cat-row" role="group" aria-label="카테고리로 좁히기">' + catChips + '</div>' +
+        '<div class="result-bar"><p class="count" aria-live="polite"><span class="amt" data-testid="result-count">' + list.length + '장</span>' + (ws.length ? '<span class="count-note"> · 띄어쓰기 없이 찾아도 같은 결과</span>' : '') + '</p>' +
+          '<label class="sort"><span>정렬</span><select class="select" data-testid="search-sort"><option value="new"' + (sort === 'new' ? ' selected' : '') + '>최신 등록</option><option value="popular"' + (sort === 'popular' ? ' selected' : '') + '>많이 받은</option></select></label></div>' +
+        body +
+      '</section>';
+    app.innerHTML = UI.siteShell('archive', inner);
+    wireSearch(app, cat);
+    $$('.cat-row [data-go]', app).forEach(function (b) { b.addEventListener('click', function () { if (b.getAttribute('aria-disabled') !== 'true') location.hash = b.getAttribute('data-go'); }); });
+    $('[data-testid="search-sort"]', app).addEventListener('change', function (e) { location.hash = link(q, cat, e.target.value); });
+    UI.hydrate(app);
   }
 
-  /* ---------- 검색 ---------- */
-  function parseQuery(qs) {
-    var o = {};
-    (qs || '').split('&').forEach(function (kv) {
-      if (!kv) return;
-      var i = kv.indexOf('=');
-      o[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' '));
+  // ── 사진 상세 ──
+  var blobCache = {};
+  // 원본 = 올린 파일 또는 예시 사진의 원본 파일 그대로. 웹용 = 원본에서 긴 변 1600px로 만든 JPEG
+  // (처음 받은 예시 8장은 원본이 긴 변 1200px이라 웹용을 그 2/3인 800px로 만든다)
+  function dims(p) { return { ow: p.w, oh: p.h }; }
+  function webDims(p, d) {
+    var long = Math.max(d.ow, d.oh), L = long > 1600 ? 1600 : Math.round(long * 2 / 3);
+    return d.ow >= d.oh ? { w: L, h: Math.round(L * d.oh / d.ow) } : { w: Math.round(L * d.ow / d.oh), h: L };
+  }
+  function mb(bytes) { return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(bytes / 1024)) + 'KB'; }
+  function loadImg(src) { return new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = rej; i.src = src; }); }
+  // maxBytes: 웹용이 원본보다 무거워지지 않게 품질을 낮춰 가며 만든다
+  function render(src, w, h, maxBytes) {
+    return loadImg(src).then(function (img) {
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      var g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, w, h);
+      var enc = function (q) { return new Promise(function (res) { c.toBlob(function (b) { res(b); }, 'image/jpeg', q); }); };
+      var tryQ = function (q) { return enc(q).then(function (b) { return (!maxBytes || !b || b.size < maxBytes || q <= 0.6) ? b : tryQ(Math.round((q - 0.08) * 100) / 100); }); };
+      return tryQ(0.86);
     });
-    return o;
   }
-  function tokens(q) { return (q || '').toLowerCase().replace(/#/g, ' ').split(/[\s,]+/).filter(Boolean); }
-  function hay(p) { return [p.title, p.place, catName(p.cat), p.mood, p.keywords.join(' '), p.id, p.by].join(' ').toLowerCase(); }
-  function filterPhotos(all, f) {
-    var tk = tokens(f.q);
-    var list = all.filter(function (p) {
-      if (f.cat && p.cat !== f.cat) return false;
-      if (f.o && p.orient !== f.o) return false;
-      if (f.tone === 'warm' || f.tone === 'cool') { if (p.tone !== f.tone) return false; }
-      if (f.tone === 'bright' || f.tone === 'dark') { if (p.light !== f.tone) return false; }
-      if (f.y && String(p.year) !== f.y) return false;
-      if (f.use === 'public' && p.usage === '내부 전용') return false;
-      if (tk.length) { var h = hay(p); return tk.every(function (t) { return h.indexOf(t) >= 0; }); }
-      return true;
-    });
-    if (f.sort === 'popular') list.sort(function (a, b) { return b.downloads - a.downloads; });
-    else list.sort(function (a, b) { return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || (a.added < b.added ? 1 : -1); });
-    return list;
+  function makeBlob(p, kind) {
+    var key = p.id + ':' + kind; if (blobCache[key]) return Promise.resolve(blobCache[key]);
+    var wd = webDims(p, dims(p));
+    var job;
+    if (p.uploaded) {
+      job = Store.getFile(p.id).then(function (rec) {
+        if (!rec) return null;
+        if (kind === 'original') return rec.orig;
+        if (p.pending) return null;
+        var u = URL.createObjectURL(rec.orig);
+        return render(u, wd.w, wd.h, p.size * 0.8).then(function (b) { URL.revokeObjectURL(u); return b; });
+      });
+    } else if (kind === 'original') job = fetch(p.file).then(function (r) { if (!r.ok) throw new Error('원본 없음'); return r.blob(); });
+    else job = render(p.file, wd.w, wd.h, p.origBytes * 0.8);
+    return job.then(function (b) { if (b) blobCache[key] = b; return b; });
   }
-
-  function search(app, qs) {
-    var all = Store.photos();
-    UI.indexPhotos(all);
-    var f = Object.assign({ q: '', cat: '', o: '', tone: '', y: '', sort: 'new', use: '' }, parseQuery(qs));
-    var years = all.map(function (p) { return p.year; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort().reverse();
-    var catCount = {};
-    all.forEach(function (p) { catCount[p.cat] = (catCount[p.cat] || 0) + 1; });
-
-    app.innerHTML = header('search') +
-      '<div class="wrap"><div class="search-top"><h1 id="s-title"></h1><div class="count" id="s-count"></div>' +
-      '<div class="search-bar"><form class="searchbox" id="s-form" role="search">' + icon('search') +
-      '<input type="search" name="q" placeholder="키워드를 입력하세요 (여러 단어는 띄어서)" aria-label="키워드 검색" value="' + esc(f.q) + '"></form></div></div>' +
-      '<div class="filter-bar"><div class="filter-row" id="f-cats"></div>' +
-      '<div class="filter-row">' +
-      '<div class="seg" id="f-o" role="group" aria-label="사진 방향">' +
-      [['', '전체'], ['landscape', '가로'], ['portrait', '세로'], ['square', '정사각']].map(function (x) { return '<button type="button" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
-      '<span class="vsep"></span>' +
-      '<div class="swatches" id="f-tone" role="group" aria-label="색감">' +
-      [['warm', '따뜻한 색감'], ['cool', '차가운 색감'], ['bright', '밝은 사진'], ['dark', '어두운 사진']].map(function (x) { return '<button type="button" class="swatch" data-v="' + x[0] + '" title="' + x[1] + '" aria-label="' + x[1] + '"></button>'; }).join('') + '</div>' +
-      '<span class="vsep"></span>' +
-      '<select class="select fsel" id="f-y" aria-label="촬영 연도"><option value="">모든 연도</option>' + years.map(function (y) { return '<option value="' + y + '">' + y + '년</option>'; }).join('') + '</select>' +
-      '<select class="select fsel" id="f-use" aria-label="사용 범위"><option value="">모든 사용 범위</option><option value="public">외부 공개 가능만</option></select>' +
-      '<span class="spacer"></span>' +
-      '<select class="select fsel" id="f-sort" aria-label="정렬"><option value="new">최근 등록순</option><option value="popular">많이 받은 순</option></select>' +
-      '</div></div>' +
-      '<div class="related" id="s-related"></div>' +
-      '<div class="jgrid" id="s-grid"></div><div class="grid-foot" id="s-foot"></div></div>' + footer();
-
-    var grid = new UI.Justified($('#s-grid'));
-    var list = [], shown = 0, PAGE = 30;
-    var sentinel = $('#s-foot');
-    function maybeMore() {
-      if (shown >= list.length || !document.body.contains(sentinel)) return;
-      if (sentinel.getBoundingClientRect().top < window.innerHeight + 600) {
-        grid.add(list.slice(shown, shown + PAGE)); shown = Math.min(shown + PAGE, list.length); foot();
-        requestAnimationFrame(maybeMore);
-      }
-    }
-    var more = new IntersectionObserver(function (es) { if (es[0].isIntersecting) maybeMore(); }, { rootMargin: '600px 0px' });
-    more.observe(sentinel);
-
-    function foot() {
-      sentinel.textContent = !list.length ? '' : shown < list.length ? '사진을 더 불러오는 중…' : '모두 ' + list.length + '장을 봤어요';
-    }
-    function syncHash() {
-      var parts = [];
-      ['q', 'cat', 'o', 'tone', 'y', 'use'].forEach(function (k) { if (f[k]) parts.push(k + '=' + encodeURIComponent(f[k])); });
-      if (f.sort !== 'new') parts.push('sort=' + f.sort);
-      history.replaceState(null, '', '#/search' + (parts.length ? '?' + parts.join('&') : ''));
-    }
-    function renderCats() {
-      $('#f-cats').innerHTML = '<button type="button" class="chip' + (!f.cat ? ' on' : '') + '" data-cat="">전체 <span class="n">' + all.length + '</span></button>' +
-        CATS.map(function (c) { return '<button type="button" class="chip' + (f.cat === c.id ? ' on' : '') + '" data-cat="' + c.id + '">' + c.name + ' <span class="n">' + (catCount[c.id] || 0) + '</span></button>'; }).join('');
-    }
-    function apply() {
-      list = filterPhotos(all, f);
-      lastList = list;
-      var tk = tokens(f.q);
-      $('#s-title').innerHTML = f.q ? '<q>' + esc(f.q) + '</q> 검색 결과' : f.cat ? esc(catName(f.cat)) : '전체 사진';
-      $('#s-count').textContent = '사진 ' + UI.num(list.length) + '장' + (f.cat && f.q ? ' · ' + catName(f.cat) + ' 안에서' : '');
-      renderCats();
-      $$('#f-o button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === f.o); });
-      $$('#f-tone .swatch').forEach(function (b) { b.classList.toggle('on', b.dataset.v === f.tone); b.setAttribute('aria-pressed', b.dataset.v === f.tone); });
-      $('#f-y').value = f.y; $('#f-sort').value = f.sort; $('#f-use').value = f.use;
-
-      var freq = {};
-      list.forEach(function (p) { p.keywords.forEach(function (k) { if (tk.indexOf(k.toLowerCase()) < 0 && ['가로', '세로', '정사각'].indexOf(k) < 0) freq[k] = (freq[k] || 0) + 1; }); });
-      var rel = Object.keys(freq).sort(function (a, b) { return freq[b] - freq[a]; }).slice(0, 9);
-      var active = tk.map(function (t) { return '<button type="button" class="chip on" data-rm="' + esc(t) + '">' + esc(t) + ' <span class="x" aria-hidden="true">×</span><span class="sr-only">키워드 빼기</span></button>'; }).join('');
-      var hasFilter = f.q || f.cat || f.o || f.tone || f.y || f.use;
-      $('#s-related').innerHTML = active +
-        (rel.length && list.length ? '<span class="label">' + (tk.length ? '좁혀 보기' : '많이 쓰는 키워드') + '</span>' + rel.map(function (k) { return '<button type="button" class="chip" data-add="' + esc(k) + '">' + esc(k) + ' <span class="n">' + freq[k] + '</span></button>'; }).join('') : '') +
-        (hasFilter ? '<button type="button" class="btn ghost sm" data-clear>조건 모두 지우기</button>' : '');
-
-      shown = Math.min(PAGE, list.length);
-      grid.set(list.slice(0, shown));
-      if (!list.length) {
-        $('#s-grid').innerHTML = '<div class="empty"><b>맞는 사진이 없어요</b>키워드를 줄이거나 다른 말로 찾아보세요. 원하는 사진이 없다면 <a href="#/request">촬영 요청</a>을 남겨 주세요.</div>';
-      }
-      foot();
-      syncHash();
-      requestAnimationFrame(maybeMore);
-    }
-
-    $('#s-form').addEventListener('submit', function (e) { e.preventDefault(); f.q = this.q.value.trim(); apply(); this.q.blur(); });
-    app.addEventListener('click', function (e) {
-      var t = e.target.closest('button');
-      if (!t) return;
-      if (t.hasAttribute('data-cat')) { f.cat = t.dataset.cat; apply(); }
-      else if (t.parentNode.id === 'f-o') { f.o = t.dataset.v; apply(); }
-      else if (t.classList.contains('swatch')) { f.tone = f.tone === t.dataset.v ? '' : t.dataset.v; apply(); }
-      else if (t.hasAttribute('data-add')) { f.q = (f.q + ' ' + t.dataset.add).trim(); $('#s-form').q.value = f.q; apply(); }
-      else if (t.hasAttribute('data-rm')) { f.q = tokens(f.q).filter(function (x) { return x !== t.dataset.rm; }).join(' '); $('#s-form').q.value = f.q; apply(); }
-      else if (t.hasAttribute('data-clear')) { f = { q: '', cat: '', o: '', tone: '', y: '', sort: f.sort, use: '' }; $('#s-form').q.value = ''; apply(); }
-    });
-    $('#f-y').addEventListener('change', function () { f.y = this.value; apply(); });
-    $('#f-use').addEventListener('change', function () { f.use = this.value; apply(); });
-    $('#f-sort').addEventListener('change', function () { f.sort = this.value; apply(); });
-    apply();
-    return function () { grid.destroy(); more.disconnect(); };
+  function fileName(p, kind) {
+    if (kind === 'original' && p.uploaded) return p.name;
+    var base = p.name ? p.name.replace(/\.[^.]+$/, '') : p.title.replace(/[\s·]+/g, '_');
+    return base + (kind === 'web' ? '_웹용.jpg' : '_원본.jpg');
   }
 
-  /* ---------- 사진 상세 ---------- */
-  function webSize(p) {
-    var long = 1600;
-    var w = p.ratio >= 1 ? long : Math.round(long * p.ratio);
-    var h = p.ratio >= 1 ? Math.round(long / p.ratio) : long;
-    return { w: w, h: h, kb: Math.round(w * h * 0.26 / 1000) };
-  }
   function detail(app, id) {
-    var all = Store.photos();
-    UI.indexPhotos(all);
-    var p = all.find(function (x) { return x.id === id; });
-    if (!p) { app.innerHTML = header('') + '<div class="wrap empty"><b>사진을 찾을 수 없어요</b><a href="#/search">아카이브로 돌아가기</a></div>'; return; }
-    var seq = (lastList && lastList.some(function (x) { return x.id === id; })) ? lastList : all;
-    var idx = seq.findIndex(function (x) { return x.id === id; });
-    var prev = seq[(idx - 1 + seq.length) % seq.length], next = seq[(idx + 1) % seq.length];
-    var ws = webSize(p);
-    var mp = (p.w * p.h / 1e6).toFixed(1);
-    var internal = p.usage === '내부 전용';
-    var similar = all.filter(function (x) { return x.id !== p.id; }).map(function (x) {
-      var s = (x.scene === p.scene ? 3 : 0) + (x.cat === p.cat ? 1 : 0) + x.keywords.filter(function (k) { return p.keywords.indexOf(k) >= 0; }).length;
-      return { x: x, s: s };
-    }).sort(function (a, b) { return b.s - a.s; }).slice(0, 14).map(function (o) { return o.x; });
-
-    app.innerHTML = header('') + '<div class="wrap"><div class="detail">' +
-      '<div class="stage"><a class="nav-btn prev" href="#/photo/' + prev.id + '" aria-label="이전 사진">' + icon('left') + '</a>' +
-      '<figure><img id="d-img" class="lo" alt="' + esc(p.title) + '" style="--base:' + p.base + '"></figure>' +
-      '<a class="nav-btn next" href="#/photo/' + next.id + '" aria-label="다음 사진">' + icon('right') + '</a>' +
-      '<div class="counter">' + (idx + 1) + ' / ' + seq.length + ' · ← → 키로 넘기기</div></div>' +
-      '<aside class="info">' +
-      '<div class="crumb"><a href="#/search">아카이브</a><span>/</span><a href="#/search?cat=' + p.cat + '">' + catName(p.cat) + '</a></div>' +
-      '<h1>' + esc(p.title) + '</h1><p class="where">' + esc(p.place) + ' · ' + UI.fmtDate(p.date) + '</p>' +
-      '<div class="tags">' + p.keywords.map(function (k) { return '<a class="tag" href="#/search?q=' + encodeURIComponent(k) + '">' + esc(k) + '</a>'; }).join('') + '</div>' +
-      '<dl class="meta">' +
-      '<dt>사진 번호</dt><dd>' + p.id + '</dd>' +
-      '<dt>촬영</dt><dd>' + esc(p.by) + '</dd>' +
-      '<dt>원본 크기</dt><dd>' + UI.num(p.w) + ' × ' + UI.num(p.h) + 'px · ' + mp + 'MP</dd>' +
-      '<dt>원본 용량</dt><dd>' + p.sizeMB + 'MB · JPG · sRGB</dd>' +
-      '<dt>사용 범위</dt><dd><span class="usage' + (internal ? ' internal' : '') + '">' + (internal ? icon('lock').replace('<svg', '<svg width="15" height="15"') : '') + esc(p.usage) + '</span></dd>' +
-      '<dt>내려받기</dt><dd>' + UI.num(p.downloads) + '회 · 조회 ' + UI.num(p.views) + '</dd>' +
-      '</dl>' +
-      '<div class="dl-box"><h3>크기 고르기</h3>' +
-      '<label class="dl-opt"><input type="radio" name="dl" value="web" checked><b>웹용 크기 <small>' + ws.w + '×' + ws.h + ' · 약 ' + ws.kb + 'KB</small></b><span class="d">홈페이지, 문서, SNS에 바로 쓰기 좋은 크기예요.</span></label>' +
-      '<label class="dl-opt"><input type="radio" name="dl" value="orig"><b>원본 <small>' + UI.num(p.w) + '×' + UI.num(p.h) + ' · ' + p.sizeMB + 'MB</small></b><span class="d">인쇄, 편집용. 원본 저장소에서 10분 동안만 열리는 주소로 내려받아요.</span></label>' +
-      (internal ? '<p class="dl-note warn">내부 전용 사진입니다. 외부 게시물이나 보도자료에는 쓸 수 없어요.</p><label class="dl-agree"><input type="checkbox" id="d-agree">내부 용도로만 쓰겠습니다.</label>' :
-        p.usage === '출처 표기 필요' ? '<p class="dl-note">게시할 때 “사진: ' + esc(p.by.replace(/^.*?(팀|작가) /, '')) + '”처럼 출처를 적어 주세요.</p>' : '<p class="dl-note">외부 게시에 쓸 수 있는 사진입니다.</p>') +
-      '<button class="btn primary lg" id="d-dl" type="button"' + (internal ? ' disabled' : '') + '>' + icon('down') + '다운로드(데모)</button>' +
-      '</div></aside></div>' +
-      '<section class="sec" style="padding-bottom:80px"><div class="sec-head"><div><h2>비슷한 사진</h2></div><a class="more" href="#/search?cat=' + p.cat + '">' + catName(p.cat) + ' 더 보기 →</a></div><div class="jgrid" id="d-sim"></div></section>' +
-      '</div>' + footer();
-
-    bindSearchForms(app);
-    var img = $('#d-img');
-    /* 작은 미리보기를 먼저 흐리게 보여 주고, 큰 그림이 준비되면 바꾼다 */
-    Art.render(p, 360).then(function (u) { if (img.classList.contains('lo')) img.src = u; });
-    Art.render(p, p.ratio >= 1 ? 1600 : Math.round(1600 * p.ratio), true).then(function (u) {
-      var big = new Image();
-      big.onload = function () { img.src = u; img.classList.remove('lo'); };
-      big.src = u;
-    });
-    var agree = $('#d-agree');
-    if (agree) agree.addEventListener('change', function () { $('#d-dl').disabled = !this.checked; });
-    $('#d-dl').addEventListener('click', function () {
-      var btn = this;
-      var kind = $('input[name=dl]:checked').value;
-      btn.disabled = true;
-      var long = kind === 'web' ? 1600 : 3000;
-      var width = p.ratio >= 1 ? long : Math.round(long * p.ratio);
-      var job = p.src ? fetch(p.src).then(function (r) { return r.blob(); }) : Art.toBlob(p, width);
-      job.then(function (blob) {
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = p.id + (kind === 'web' ? '_web_1600' : '_original_demo') + '.jpg';
+    var p = Store.photo(id);
+    if (!p) { app.innerHTML = UI.siteShell('archive', '<section class="wrap"><div class="empty"><h1 class="big" tabindex="-1">사진을 찾지 못했어요</h1><a class="btn btn-secondary" href="#/">아카이브로</a></div></section>'); return; }
+    if (ctx.list.indexOf(id) < 0) ctx.list = Store.photos().map(function (x) { return x.id; });
+    var list = ctx.list;
+    var idx = list.indexOf(id), prev = list[(idx - 1 + list.length) % list.length], next = list[(idx + 1) % list.length];
+    var d = dims(p), wd = webDims(p, d);
+    var narrow = window.innerWidth < 600;
+    var webOk = !p.pending;
+    var webChecked = webOk && narrow;
+    var origChecked = !webChecked;
+    var alt = esc(p.title + ', ' + (p.place || UI.catName(p.cat)));
+    // 사진 자리는 원본 비율로 먼저 잡는다(.stage 의 --ar). 사진이 늦게 떠도 아래 받기 묶음이 밀리지 않는다
+    var stage = p.pending
+      ? '<div class="stage pending-stage" style="--ar: 1.3333"><span class="ph is-pending" data-testid="photo-large" role="img" aria-label="' + esc(p.title) + ' 미리보기 준비 중">미리보기 준비 중 · ' + esc((p.type || '').toUpperCase() || '원본') + '<br>실제 시스템에서는 서버가 원본에서 미리보기를 만듭니다</span></div>'
+      : '<div class="stage" style="--ar: ' + UI.ar(p) + '"><img ' + (p.uploaded ? 'data-photo="' + esc(p.id) + '"' : 'src="' + esc(p.preview) + '" srcset="' + esc(p.preview) + ' ' + p.pw + 'w, ' + esc(p.file) + ' ' + p.w + 'w" sizes="(max-width: 56em) 100vw, 60vw"') + ' alt="' + alt + '" width="' + p.w + '" height="' + p.h + '" fetchpriority="high" data-testid="photo-large"></div>';
+    var origSize = p.uploaded ? mb(p.size) : mb(p.origBytes);
+    var webSize = '<span data-size="web">' + (!webOk ? '미리보기 준비 후' : '용량 계산 중') + '</span>';
+    var origNote = p.uploaded ? '' : (Math.max(p.w, p.h) >= 2400 ? ' 시제품의 원본은 예시 사진 파일(긴 변 2400px) 그대로입니다.' : ' 이 예시 사진은 원본이 긴 변 ' + Math.max(p.w, p.h) + 'px이라 웹용을 ' + Math.max(wd.w, wd.h) + 'px로 만듭니다. 실제 시스템의 웹용은 긴 변 1600px입니다.');
+    var inner =
+      '<section class="wrap detail-wrap">' +
+        '<p class="crumb"><a class="crumb-link" href="#/">아카이브</a><span aria-hidden="true">›</span><a class="crumb-link" href="#/search?q=&cat=' + p.cat + '">' + UI.catName(p.cat) + '</a><span aria-hidden="true">›</span><span>사진</span></p>' +
+        '<div class="detail">' +
+          '<figure class="photo">' + stage + '</figure>' +
+          '<div class="info">' +
+            '<h1 class="d-title" tabindex="-1">' + esc(p.title) + '</h1>' +
+            '<fieldset class="dl"><legend>받을 크기</legend>' +
+              '<label class="opt' + (webOk ? '' : ' is-off') + '" data-testid="download-web"><input type="radio" name="dl" value="web"' + (webChecked ? ' checked' : '') + (webOk ? '' : ' disabled') + '><span class="name">웹용</span><span class="use">보도자료 · 게시물 · 휴대폰</span><span class="size"><span class="amt">' + wd.w + '×' + wd.h + '</span> · ' + webSize + '</span></label>' +
+              '<label class="opt" data-testid="download-original"><input type="radio" name="dl" value="original"' + (origChecked ? ' checked' : '') + '><span class="name">원본</span><span class="use">인쇄 · 편집용</span><span class="size"><span class="amt">' + d.ow + '×' + d.oh + '</span> · ' + origSize + '</span></label>' +
+            '</fieldset>' +
+            '<button class="btn btn-primary btn-lg btn-block" type="button" data-testid="download-btn">' + (webChecked ? '웹용 받기' : '원본 받기') + '</button>' +
+            '<p class="dl-note" data-testid="download-note"><span aria-hidden="true">ⓘ</span><span>원본은 누를 때마다 10분 동안만 열리는 주소로 받습니다. 휴대폰에서는 웹용이 먼저 골라져 있어요.' + origNote + '</span></p>' +
+            '<dl class="meta">' +
+              '<dt>촬영일</dt><dd>' + UI.dot(p.date) + (p.uploaded ? '' : ' (예시)') + '</dd>' +
+              '<dt>장소</dt><dd>' + esc(p.place || '적지 않음') + (p.uploaded ? '' : ' (예시)') + '</dd>' +
+              '<dt>촬영자</dt><dd data-testid="photo-credit">' + esc(p.credit || '적지 않음') + (p.uploaded ? '' : ' (예시)') + '</dd>' +
+              '<dt>카테고리</dt><dd><a class="chip" href="#/search?q=&cat=' + p.cat + '">' + UI.catName(p.cat) + '</a></dd>' +
+            '</dl>' +
+            '<div class="tags" aria-label="키워드">' + (p.keywords || []).map(function (k) { return '<a class="tag" href="#/search?q=' + encodeURIComponent(k) + '" data-testid="photo-tag">' + esc(k) + '</a>'; }).join('') + '</div>' +
+            (p.srcUrl ? '<p class="src-note">예시 사진 출처: <a class="link-touch" href="' + esc(p.srcUrl) + '" rel="noopener" target="_blank">' + esc(p.src) + ' · Wikimedia Commons</a> · CC0 · <a class="link-touch" href="#/credits">전체 출처</a></p>' : '') +
+          '</div>' +
+          '<nav class="pnav" aria-label="이전 · 다음 사진"><a class="btn btn-secondary" href="#/photo/' + esc(prev) + '" data-testid="photo-prev">← 이전</a><span class="sample-note amt">' + (idx + 1) + ' / ' + list.length + '</span><a class="btn btn-secondary" href="#/photo/' + esc(next) + '" data-testid="photo-next">다음 →</a></nav>' +
+        '</div>' +
+      '</section>';
+    app.innerHTML = UI.siteShell('archive', inner);
+    UI.hydrate(app);
+    var btn = $('[data-testid="download-btn"]', app);
+    var kind = function () { var r = $('input[name="dl"]:checked', app); return r ? r.value : 'original'; };
+    $$('input[name="dl"]', app).forEach(function (r) { r.addEventListener('change', function () { btn.disabled = false; btn.classList.add('btn-primary'); btn.classList.remove('btn-secondary'); btn.innerHTML = kind() === 'web' ? '웹용 받기' : '원본 받기'; }); });
+    // 웹용 용량: 만든 파일의 실제 용량
+    if (webOk) makeBlob(p, 'web').then(function (b) { var s = $('[data-size="web"]', app); if (s && b) s.textContent = mb(b.size); }, function () { });
+    btn.addEventListener('click', function () {
+      var k = kind();
+      btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+      btn.innerHTML = '<span class="spin" aria-hidden="true"></span>' + (k === 'original' ? '원본 주소 여는 중' : '웹용 파일 만드는 중');
+      makeBlob(p, k).then(function (b) {
+        if (!b) throw new Error('no file');
+        var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fileName(p, k);
         document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-        Store.countDownload(p.id);
-        UI.toast(kind === 'web' ? '웹용 크기로 내려받았어요. (데모 파일)' : '원본을 내려받았어요. 데모라 3000px 예시 파일입니다.');
-        btn.disabled = false;
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+        Store.addDownload(p.id);
+        btn.disabled = false; btn.removeAttribute('aria-busy'); btn.classList.remove('btn-primary'); btn.classList.add('btn-secondary');
+        btn.innerHTML = '✓ ' + (k === 'web' ? '웹용' : '원본') + '을 받았어요 · 다시 받기';
+        UI.toast('<b>' + esc(a.download) + '</b> · ' + mb(b.size));
+      }).catch(function () {
+        btn.disabled = false; btn.removeAttribute('aria-busy');
+        btn.innerHTML = '받지 못했어요 · 다시 받기';
       });
     });
-    function onKey(e) {
-      if (e.target.closest('input, textarea, select')) return;
-      if (e.key === 'ArrowLeft') location.hash = '#/photo/' + prev.id;
-      if (e.key === 'ArrowRight') location.hash = '#/photo/' + next.id;
-    }
-    document.addEventListener('keydown', onKey);
-    var grid = new UI.Justified($('#d-sim'), { maxRows: 2, rowH: function (w) { return w < 640 ? 130 : 200; } });
-    grid.set(similar);
-    return function () { grid.destroy(); document.removeEventListener('keydown', onKey); };
   }
 
-  /* ---------- 촬영 요청서 ---------- */
-  function today() {
-    var d = new Date();
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
-  function request(app) {
-    var bg = Store.photos().find(function (p) { return p.scene === 'portrait'; });
-    app.innerHTML = header('request') + '<div class="wrap"><div class="req">' +
-      '<div class="req-intro"><p class="eyebrow">Photo Request</p><h1>사진촬영<br>요청서</h1>' +
-      '<p>행사 기록, 프로필, 홍보물 촬영이 필요하면 아래 내용을 남겨 주세요. 담당자가 요청서를 한꺼번에 모아 일정을 정하고 결과를 알려 드립니다.</p>' +
-      '<ol class="flow">' +
-      '<li><b>요청서 접수</b><span>지금 이 화면에서 제출</span></li>' +
-      '<li><b>검토</b><span>장소, 컷 수, 다른 요청과 겹치는지 확인</span></li>' +
-      '<li><b>일정 확정</b><span>촬영자와 시간이 정해지면 안내</span></li>' +
-      '<li><b>촬영 · 아카이브 등록</b><span>촬영한 사진은 키워드와 함께 아카이브에 올라갑니다</span></li>' +
-      '</ol></div>' +
-      '<div class="form-card" id="req-card">' + formHtml() + '</div>' +
-      '</div></div>' + footer();
-    bindSearchForms(app);
-    bindForm();
-
-    function formHtml() {
-      return '<h2>요청 내용</h2><p class="lead"><span style="color:var(--accent)">*</span> 표시는 꼭 적어 주세요.</p>' +
-        '<form id="req-form" novalidate><div class="fgrid">' +
-        '<div class="fsec">언제, 어디서</div>' +
-        '<label class="field" data-f="date"><span>촬영 희망일<em>*</em></span><input class="input" type="date" name="date" min="' + today() + '"><span class="err">촬영 희망일을 골라 주세요.</span></label>' +
-        '<label class="field"><span>시작 시간</span><input class="input" type="time" name="time" value="14:00" step="600"></label>' +
-        '<label class="field full" data-f="place"><span>촬영 장소<em>*</em></span><input class="input" name="place" placeholder="예: 본관 대강당, 야외 광장" autocomplete="off"><span class="err">촬영 장소를 적어 주세요.</span></label>' +
-        '<div class="fsec">무엇을</div>' +
-        '<div class="field full" data-f="purpose"><span class="label">촬영 목적<em>*</em></span><div class="optgroup">' +
-        DATA.PURPOSES.map(function (x) { return '<label class="opt"><input type="radio" name="purpose" value="' + x + '"><span>' + x + '</span></label>'; }).join('') +
-        '</div><span class="err">촬영 목적을 골라 주세요.</span></div>' +
-        '<div class="field full"><span class="label">촬영 유형 <span class="hint">(여러 개 고를 수 있어요)</span></span><div class="optgroup">' +
-        DATA.SHOOT_TYPES.map(function (x) { return '<label class="opt"><input type="checkbox" name="types" value="' + x + '"><span>' + x + '</span></label>'; }).join('') +
-        '</div></div>' +
-        '<div class="field full" data-f="cuts"><span class="label">필요한 컷 수<em>*</em></span><div class="stepper">' +
-        '<button type="button" data-step="-10" aria-label="10컷 줄이기">−</button><input class="input" type="number" name="cuts" value="30" min="1" max="2000" inputmode="numeric" aria-label="컷 수"><button type="button" data-step="10" aria-label="10컷 늘리기">+</button>' +
-        '<div class="presets">' + [20, 50, 100, 200].map(function (n) { return '<button type="button" class="chip" data-cuts="' + n + '">' + n + '컷</button>'; }).join('') + '</div>' +
-        '</div><span class="hint">보정을 거쳐 전달하는 최종 컷 수 기준이에요.</span><span class="err">1컷 이상 적어 주세요.</span></div>' +
-        '<div class="fsec">요청하는 분</div>' +
-        '<label class="field" data-f="manager"><span>담당자<em>*</em></span><input class="input" name="manager" placeholder="이름" autocomplete="off"><span class="err">담당자 이름을 적어 주세요.</span></label>' +
-        '<label class="field" data-f="dept"><span>부서<em>*</em></span><input class="input" name="dept" placeholder="예: 홍보팀" autocomplete="off" list="dept-list"><span class="err">부서를 적어 주세요.</span></label>' +
-        '<datalist id="dept-list"><option>홍보팀</option><option>대외협력팀</option><option>인사팀</option><option>디자인팀</option><option>총무팀</option><option>교육팀</option></datalist>' +
-        '<label class="field full"><span>참고 사항</span><textarea class="textarea" name="note" placeholder="꼭 필요한 장면, 참석자 수, 전달 기한 등을 적어 주세요."></textarea></label>' +
-        '</div><div class="form-actions"><span class="hint">제출하면 관리자 화면의 요청서 목록에 바로 올라갑니다.</span><button class="btn primary lg" type="submit">요청서 제출</button></div></form>';
-    }
-    function bindForm() {
-      var form = $('#req-form');
-      form.addEventListener('click', function (e) {
-        var b = e.target.closest('button[data-step], button[data-cuts]');
-        if (!b) return;
-        var inp = form.cuts;
-        if (b.dataset.cuts) inp.value = b.dataset.cuts;
-        else inp.value = Math.max(1, (parseInt(inp.value, 10) || 0) + Number(b.dataset.step));
-      });
-      form.addEventListener('input', function (e) {
-        var fld = e.target.closest('[data-f]');
-        if (fld) fld.classList.remove('error');
-      });
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var v = {
-          date: form.date.value, time: form.time.value, place: form.place.value.trim(),
-          purpose: (form.querySelector('input[name=purpose]:checked') || {}).value || '',
-          types: $$('input[name=types]:checked', form).map(function (x) { return x.value; }),
-          cuts: parseInt(form.cuts.value, 10) || 0,
-          manager: form.manager.value.trim(), dept: form.dept.value.trim(), note: form.note.value.trim()
-        };
-        var bad = [];
-        if (!v.date) bad.push('date');
-        if (!v.place) bad.push('place');
-        if (!v.purpose) bad.push('purpose');
-        if (v.cuts < 1) bad.push('cuts');
-        if (!v.manager) bad.push('manager');
-        if (!v.dept) bad.push('dept');
-        $$('[data-f]', form).forEach(function (x) { x.classList.toggle('error', bad.indexOf(x.dataset.f) >= 0); });
-        if (bad.length) {
-          var first = $('[data-f="' + bad[0] + '"]', form);
-          first.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          var fi = first.querySelector('input'); if (fi) setTimeout(function () { fi.focus({ preventScroll: true }); }, 300);
-          return;
-        }
-        var saved = Store.addRequest(v);
-        $('#req-card').innerHTML = '<div class="done-card"><div class="check">' + icon('check') + '</div><h2>요청서를 받았어요</h2>' +
-          '<p class="no">접수 번호 <b>' + saved.id + '</b></p>' +
-          '<dl class="summary"><dt>촬영일</dt><dd>' + UI.fmtDay(saved.date) + ' ' + esc(saved.time || '') + '</dd><dt>장소</dt><dd>' + esc(saved.place) + '</dd>' +
-          '<dt>목적</dt><dd>' + esc(saved.purpose) + (saved.types.length ? ' · ' + esc(saved.types.join(', ')) : '') + '</dd><dt>컷 수</dt><dd>' + saved.cuts + '컷</dd>' +
-          '<dt>담당자</dt><dd>' + esc(saved.dept) + ' ' + esc(saved.manager) + '</dd></dl>' +
-          '<p class="hint" style="margin-bottom:22px">일정이 정해지면 담당자에게 알려 드립니다.</p>' +
-          '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" type="button" id="req-again">하나 더 쓰기</button><a class="btn primary" href="#/admin/requests">관리자 화면에서 보기</a></div></div>';
-        $('#req-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        $('#req-again').addEventListener('click', function () { $('#req-card').innerHTML = formHtml(); bindForm(); });
-      });
-    }
+  // 숫자만 적은 휴대폰 · 지역 번호는 하이픈을 넣어 저장 (앞자리 0은 그대로)
+  function tel(v) {
+    var d = v.replace(/\D/g, '');
+    if (/^01\d{8,9}$/.test(d)) return d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4);
+    if (/^02\d{7,8}$/.test(d)) return '02-' + d.slice(2, d.length - 4) + '-' + d.slice(-4);
+    if (/^0\d{9,10}$/.test(d)) return d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4);
+    return v;
   }
 
-  window.Public = { home: home, search: search, detail: detail, request: request, header: header };
+  // ── 촬영 요청서 ──
+  function today() { var d = new Date(), z = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+  var CUTS_MAX = 500;
+  function request(app, prefill) {
+    var inner =
+      '<section class="arch-hero compact"><div class="wrap"><p class="crumb"><span>홈</span><span aria-hidden="true">›</span><span>촬영 요청</span></p><h1 tabindex="-1">촬영 요청</h1><p class="lede">한 번에 적어 내면 접수 번호를 드립니다. 일정이 정해지면 적어 주신 연락처로 알려 드려요.</p></div></section>' +
+      '<section class="wrap req-wrap" data-size="form">' +
+        '<div class="req-main">' +
+          '<form class="req-form" novalidate data-req-form>' +
+            '<fieldset class="group"><legend><span class="no">1</span>언제</legend><div class="pair">' +
+              '<div class="field"><label for="r-date">희망일 <span class="req">필수</span></label><input class="input num" id="r-date" type="date" min="' + today() + '" data-testid="req-date" required></div>' +
+              '<div class="field"><label for="r-time">시간 <span class="req">필수</span></label><input class="input num" id="r-time" type="time" data-testid="req-time" required></div>' +
+            '</div></fieldset>' +
+            '<fieldset class="group"><legend><span class="no">2</span>어디서</legend>' +
+              '<div class="field"><label for="r-place">장소 <span class="req">필수</span></label><input class="input" id="r-place" placeholder="예: 본관 1층 로비" value="' + esc(prefill || '') + '" data-testid="req-place" required></div>' +
+            '</fieldset>' +
+            '<fieldset class="group"><legend><span class="no">3</span>무엇을</legend><div class="pair">' +
+              '<div class="field"><label for="r-purpose">목적 <span class="req">필수</span></label><select class="select" id="r-purpose" data-testid="req-purpose" required><option value="">고르세요</option><option>행사 기록</option><option>보도자료</option><option>홈페이지 게시</option><option>기타</option></select></div>' +
+              '<div class="field"><label for="r-cuts">필요한 컷 수 <span class="opt-tag">선택</span></label><div class="unit"><input class="input num" id="r-cuts" type="number" min="1" max="' + CUTS_MAX + '" step="1" inputmode="numeric" data-testid="req-cuts"><span>컷</span></div></div>' +
+            '</div>' +
+              '<div class="field"><label for="r-memo">메모 <span class="opt-tag">선택</span></label><textarea class="input" id="r-memo" placeholder="꼭 찍어야 하는 장면이 있으면 적어 주세요." data-testid="req-memo"></textarea><p class="help">예: 개회사 · 단체 사진 · 부스 전경</p></div>' +
+            '</fieldset>' +
+            '<fieldset class="group"><legend><span class="no">4</span>누가 <span class="sub">연락드릴 분</span></legend><div class="pair">' +
+              '<div class="field"><label for="r-name">이름 <span class="req">필수</span></label><input class="input" id="r-name" autocomplete="name" data-testid="req-name" required></div>' +
+              '<div class="field"><label for="r-org">소속 <span class="opt-tag">선택</span></label><input class="input" id="r-org" autocomplete="organization" data-testid="req-org"></div>' +
+            '</div>' +
+              '<div class="field"><label for="r-contact">연락처 <span class="req">필수</span></label><input class="input tel" id="r-contact" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" data-testid="req-contact" required></div>' +
+            '</fieldset>' +
+            '<fieldset class="group"><legend><span class="no">5</span>동의</legend>' +
+              '<div class="consent" id="consent-box">' +
+                '<label class="check" for="r-consent"><input type="checkbox" id="r-consent" data-testid="req-consent"><span class="consent-text"><span><b>개인정보 수집 · 이용에 동의합니다</b> <span class="req">필수</span></span>' +
+                '<dl><dt>항목</dt><dd>이름, 소속, 연락처</dd><dt>목적</dt><dd>촬영 일정 연락</dd><dt>보관</dt><dd>촬영 완료 후 1년</dd></dl></span></label>' +
+                '<a class="link-touch" href="#/request" data-testid="privacy-link" data-privacy>개인정보처리방침 보기</a>' +
+              '</div>' +
+            '</fieldset>' +
+            '<button class="btn btn-primary btn-lg btn-block" type="submit" data-testid="req-submit">접수하기</button>' +
+          '</form>' +
+        '</div>' +
+        '<aside class="req-side" aria-label="접수 뒤 진행">' +
+          '<h2>접수 뒤에는</h2>' +
+          '<ol class="steps">' + STATUSES.slice(0, 4).map(function (s) { return '<li><span class="status st-' + s.id + '">' + s.name + '</span></li>'; }).join('') + '</ol>' +
+          '<p class="help">담당자가 요청서를 모아 한 번에 검토합니다. 진행 상황은 접수 번호로 문의할 수 있어요.</p>' +
+        '</aside>' +
+      '</section>';
+    app.innerHTML = UI.siteShell('request', inner);
+    var form = $('[data-req-form]', app);
+    $('[data-privacy]', app).addEventListener('click', function (e) { e.preventDefault(); UI.toast('개인정보처리방침 링크 자리입니다. 본문은 귀사가 정한 방침으로 연결합니다.'); });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      $$('.field-error', form).forEach(function (x) { x.remove(); });
+      $$('[aria-invalid]', form).forEach(function (x) { x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); });
+      $('#consent-box').classList.remove('is-invalid');
+      var need = [['r-date', '희망일을 골라 주세요.'], ['r-time', '시간을 골라 주세요.'], ['r-place', '장소를 적어 주세요. 건물과 층이면 충분합니다.'], ['r-purpose', '목적을 골라 주세요.'], ['r-name', '이름을 적어 주세요.'], ['r-contact', '연락받을 번호를 적어 주세요.']];
+      var first = null;
+      var err = function (el, msg, after) {
+        var p = document.createElement('p'); p.className = 'field-error'; p.id = 'e-' + el.id; p.setAttribute('data-testid', 'field-error'); p.textContent = msg;
+        (after || el.closest('.field')).appendChild(p);
+        el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', p.id);
+        if (!first) first = el;
+      };
+      need.forEach(function (n) { var el = $('#' + n[0], form); if (!el.value.trim() && !(el.validity && el.validity.badInput)) err(el, n[1]); });
+      // 희망일: 오늘 이후만 (달력의 min 은 직접 입력 · 붙여넣기를 막지 못하므로 여기서 다시 본다)
+      var dt = $('#r-date', form);
+      if (dt.validity.badInput) err(dt, '날짜를 달력에서 골라 주세요.');
+      else if (dt.value && dt.value < today()) err(dt, '지난 날짜예요. 오늘(' + UI.dot(today()) + ') 이후로 골라 주세요.');
+      // 컷 수(선택): 적었다면 1~500 사이의 정수
+      var cu = $('#r-cuts', form), cv = cu.value.trim();
+      if (cu.validity.badInput || (cv && !(/^\d+$/.test(cv) && +cv >= 1 && +cv <= CUTS_MAX))) err(cu, '컷 수는 1에서 ' + CUTS_MAX + ' 사이 숫자로 적어 주세요. 정하지 않았으면 비워 두세요.');
+      var c = $('#r-contact', form);
+      if (c.value.trim() && c.value.replace(/\D/g, '').length < 9) err(c, '번호를 끝까지 적어 주세요. 예: 010-0000-0000');
+      var cs = $('#r-consent', form);
+      if (!cs.checked) { $('#consent-box').classList.add('is-invalid'); err(cs, '동의해야 접수할 수 있어요. 위 상자를 눌러 주세요.', $('#consent-box').parentNode); }
+      if (first) { ($('[aria-invalid="true"]', form) || first).focus(); return; }
+      var r = {
+        no: Store.nextReqNo(), status: 'received',
+        date: $('#r-date').value, time: $('#r-time').value, place: $('#r-place').value.trim(), purpose: $('#r-purpose').value,
+        cuts: $('#r-cuts').value, memo: $('#r-memo').value.trim(), name: $('#r-name').value.trim(), org: $('#r-org').value.trim(), contact: tel(c.value.trim()),
+        created: (function (d) { var z = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); })(new Date())
+      };
+      Store.addRequest(r);
+      var main = $('.req-main', app);
+      main.innerHTML = '<div class="receipt" role="status" data-testid="req-receipt" tabindex="-1"><span class="label">접수되었습니다</span><span class="no">' + esc(r.no) + '</span>' +
+        '<p>이 번호로 진행 상황을 문의할 수 있어요. 일정이 정해지면 ' + esc(r.contact) + '로 알려 드립니다.</p>' +
+        '<div class="row center"><button class="btn btn-secondary" type="button" data-copy>번호 복사</button><a class="btn btn-quiet" href="#/" >아카이브로</a><button class="btn btn-quiet" type="button" data-again>새 요청 쓰기</button></div></div>';
+      var badge = $('[data-testid="admin-new-count"]', app); var n = Store.newCount();
+      if (badge) { badge.textContent = n; badge.setAttribute('aria-label', '새 요청 ' + n + '건'); badge.classList.toggle('is-zero', !n); }
+      $('.receipt', main).focus();
+      $('[data-copy]', main).onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(r.no) : Promise.reject()).then(function () { UI.toast('접수 번호 <b class="amt">' + esc(r.no) + '</b>를 복사했어요'); }, function () { UI.toast('접수 번호: <b class="amt">' + esc(r.no) + '</b>'); }); };
+      $('[data-again]', main).onclick = function () { request(app); };
+    });
+  }
+
+  // ── 예시 사진 출처 (CREDITS.md 와 같은 내용, photos/manifest.json 에서 만든 SEED_PHOTOS) ──
+  function credits(app) {
+    var rows = SEED_PHOTOS.slice().sort(function (a, b) { return a.id < b.id ? -1 : 1; }).map(function (p) {
+      return '<li class="cred"><a class="cred-thumb" href="#/photo/' + esc(p.id) + '" aria-label="' + esc(p.title) + ' 보기"><img src="' + esc(p.thumb) + '" alt="" width="' + p.tw + '" height="' + p.th + '" loading="lazy" decoding="async" style="--ar: ' + UI.ar(p) + '"></a>' +
+        '<div class="cred-body"><b>' + esc(p.file.replace('photos/', '')) + '</b><span>' + esc(p.subject) + '</span>' +
+        '<span class="cred-sub">만든 사람 ' + esc(p.src) + ' · ' + esc(p.license) + ' · 시제품 제목(예시) ' + esc(p.title) + '</span>' +
+        '<a class="link-touch" href="' + esc(p.srcUrl) + '" rel="noopener" target="_blank">Wikimedia Commons 원본</a></div></li>';
+    }).join('');
+    var inner =
+      '<section class="arch-hero compact"><div class="wrap"><p class="crumb"><a class="crumb-link" href="#/">아카이브</a><span aria-hidden="true">›</span><span>예시 사진 출처</span></p>' +
+        '<h1 tabindex="-1">예시 사진 출처 · 라이선스</h1>' +
+        '<p class="lede">이 시제품의 사진 ' + SEED_PHOTOS.length + '장은 모두 Wikimedia Commons에서 CC0(퍼블릭 도메인 기증)로 표시된 파일입니다. 화면의 제목 · 장소 · 촬영일 · 촬영자는 예시로 붙인 값이며, 사진의 실제 내용은 아래 「원본 내용」 칸에 적었습니다.</p>' +
+        '<p><a class="link-touch" href="CREDITS.md">CREDITS.md 원문</a> · <a class="link-touch" href="photos/manifest.json">manifest.json</a></p>' +
+      '</div></section>' +
+      '<section class="wrap"><ol class="cred-list">' + rows + '</ol></section>';
+    app.innerHTML = UI.siteShell('archive', inner);
+  }
+
+  return { home: home, search: search, detail: detail, request: request, credits: credits };
 })();

@@ -1,63 +1,93 @@
-/* 이 브라우저 localStorage 에만 저장한다. 서버 없음. */
-(function () {
-  'use strict';
-  var KEY = 'photo-archive-demo-v1';
-  var base = DATA.buildPhotos();
-  var state = load();
+/* 저장: localStorage(요청서 · 사진 정보 · 받은 횟수) + IndexedDB(올린 사진 파일) */
+var Store = (function () {
+  var K = { photos: 'pa-c.photos', dl: 'pa-c.downloads', req: 'pa-c.requests', seq: 'pa-c.seq', tour: 'pa-c.tourClosed' };
+  var DB_NAME = 'pa-c-files';
+  var urlCache = {};
 
-  function fresh() {
-    return { requests: DATA.seedRequests(), uploads: [], dl: {}, seq: 43 };
-  }
-  function load() {
-    try {
-      var raw = localStorage.getItem(KEY);
-      if (raw) return Object.assign(fresh(), JSON.parse(raw));
-    } catch (e) { /* 저장 내용이 깨졌으면 새로 시작 */ }
-    return fresh();
-  }
-  function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
-    catch (e) { return false; }
-  }
+  function read(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function write(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
 
-  var Store = {
-    photos: function () {
-      var dl = state.dl;
-      return state.uploads.concat(base).map(function (p) {
-        if (dl[p.id]) { p = Object.assign({}, p, { downloads: p.downloads + dl[p.id] }); }
-        return p;
+  function uploaded() { return read(K.photos, []); }
+  function downloads() { return read(K.dl, {}); }
+
+  function photos() {
+    var dl = downloads();
+    var seeds = SEED_PHOTOS.map(function (p) { var c = Object.assign({}, p); c.downloads = p.downloads + (dl[p.id] || 0); return c; });
+    var ups = uploaded().map(function (p) { var c = Object.assign({}, p); c.downloads = (p.downloads || 0) + (dl[p.id] || 0); return c; });
+    return ups.concat(seeds).sort(function (a, b) { return a.added < b.added ? 1 : a.added > b.added ? -1 : 0; });
+  }
+  function photo(id) { return photos().filter(function (p) { return p.id === id; })[0] || null; }
+  function addDownload(id) { var d = downloads(); d[id] = (d[id] || 0) + 1; write(K.dl, d); }
+
+  function requests() {
+    var r = read(K.req, null);
+    if (!r) { r = SEED_REQUESTS.map(function (x) { return Object.assign({}, x); }); write(K.req, r); }
+    return r;
+  }
+  function saveRequests(list) { write(K.req, list); }
+  function nextReqNo() {
+    var n = read(K.seq, 412) + 1; write(K.seq, n);
+    return 'R-' + String(n).padStart(4, '0');
+  }
+  function addRequest(r) { var list = requests(); list.unshift(r); saveRequests(list); }
+  function newCount() { return requests().filter(function (r) { return r.status === 'received'; }).length; }
+
+  // IndexedDB
+  var dbp = null;
+  function db() {
+    if (dbp) return dbp;
+    dbp = new Promise(function (res, rej) {
+      var q = indexedDB.open(DB_NAME, 1);
+      q.onupgradeneeded = function () { q.result.createObjectStore('files'); };
+      q.onsuccess = function () { res(q.result); };
+      q.onerror = function () { rej(q.error); };
+    });
+    return dbp;
+  }
+  function putFile(id, rec) {
+    return db().then(function (d) {
+      return new Promise(function (res, rej) {
+        var tx = d.transaction('files', 'readwrite'); tx.objectStore('files').put(rec, id);
+        tx.oncomplete = function () { res(); }; tx.onerror = function () { rej(tx.error); };
       });
-    },
-    photo: function (id) { return Store.photos().find(function (p) { return p.id === id; }); },
-    countDownload: function (id) { state.dl[id] = (state.dl[id] || 0) + 1; save(); },
-    requests: function () { return state.requests.slice(); },
-    addRequest: function (req) {
-      var d = new Date();
-      var ymd = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-      req.id = 'REQ-' + ymd.slice(2, 4) + ymd.slice(5, 7) + '-' + String(state.seq++).padStart(3, '0');
-      req.createdAt = ymd;
-      req.status = 'new';
-      state.requests.unshift(req);
-      save();
-      return req;
-    },
-    updateRequests: function (ids, patch) {
-      state.requests.forEach(function (r) { if (ids.indexOf(r.id) >= 0) Object.assign(r, patch); });
-      save();
-    },
-    uploads: function () { return state.uploads.slice(); },
-    addUpload: function (photo) {
-      state.uploads.unshift(photo);
-      if (!save()) {
-        state.uploads.shift();
-        return false;
-      }
-      return true;
-    },
-    uploadedBytes: function () {
-      return state.uploads.reduce(function (s, p) { return s + (p.origBytes || 0) + (p.prevBytes || 0); }, 0);
-    },
-    reset: function () { localStorage.removeItem(KEY); state = fresh(); }
+    });
+  }
+  function getFile(id) {
+    return db().then(function (d) {
+      return new Promise(function (res, rej) {
+        var q = d.transaction('files').objectStore('files').get(id);
+        q.onsuccess = function () { res(q.result || null); }; q.onerror = function () { rej(q.error); };
+      });
+    });
+  }
+  // 목록 · 상세에 쓸 주소. 올린 사진은 미리보기(긴 변 800px) Blob
+  function previewUrl(p) {
+    if (!p.uploaded) return Promise.resolve(p.file);
+    if (urlCache[p.id]) return Promise.resolve(urlCache[p.id]);
+    return getFile(p.id).then(function (rec) {
+      if (!rec || !rec.preview) return null;
+      urlCache[p.id] = URL.createObjectURL(rec.preview); return urlCache[p.id];
+    });
+  }
+  function addPhotos(metas, files) {
+    var chain = Promise.resolve();
+    files.forEach(function (f, i) { chain = chain.then(function () { return putFile(metas[i].id, f); }); });
+    return chain.then(function () { write(K.photos, metas.concat(uploaded())); });
+  }
+
+  function reset() {
+    Object.keys(localStorage).forEach(function (k) { if (k.indexOf('pa-c.') === 0) localStorage.removeItem(k); });
+    return new Promise(function (res) {
+      var done = function () { res(); };
+      var go = function () { var q = indexedDB.deleteDatabase(DB_NAME); q.onsuccess = done; q.onerror = done; q.onblocked = done; };
+      if (dbp) dbp.then(function (d) { d.close(); go(); }, go); else go();
+    });
+  }
+
+  return {
+    photos: photos, photo: photo, uploaded: uploaded, addDownload: addDownload,
+    requests: requests, saveRequests: saveRequests, nextReqNo: nextReqNo, addRequest: addRequest, newCount: newCount,
+    getFile: getFile, previewUrl: previewUrl, addPhotos: addPhotos, reset: reset,
+    tourClosed: function () { return !!read(K.tour, false); }, closeTour: function () { write(K.tour, true); }, openTour: function () { localStorage.removeItem(K.tour); }
   };
-  window.Store = Store;
 })();

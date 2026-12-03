@@ -2,28 +2,41 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#15140f">
-<title>사진 아카이브 홈페이지 시제품</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="css/app.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사진 아카이브 · 제안용 시제품</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/screens.css">
 </head>
 <body>
-<div class="demo-bar" role="note">
-  <span class="dot" aria-hidden="true"></span>
-  <span>제안용 시제품 · 예시 이미지로 동작합니다</span>
-  <button type="button" data-act="reset">처음부터</button>
-</div>
-<div id="head"></div>
-<main id="app"></main>
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="js/art.js"></script>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="band" data-surface="dark" data-testid="demo-banner">
+  <span class="tag-demo"><span class="long">제안용 시제품 · 가짜 데이터로 동작합니다</span><span class="short">시제품</span></span>
+  <p class="line" data-testid="banner-cost-line"><span class="long">50TB를 다 채워도 저장비 <span class="amt" data-calc="answer-krw"></span> · 내려받기 요금 <span class="amt accent">0원</span> · 처음엔 올린 만큼만</span><span class="short">50TB <span class="amt" data-calc="answer-krw"></span> · 내려받기 <span class="amt accent">0원</span></span></p>
+  <div class="band-actions">
+    <a class="btn btn-on-dark" href="#/admin/storage" data-testid="banner-cost">계산해 보기</a>
+    <button class="btn btn-ghost-dark" type="button" data-testid="banner-proposal" data-open-proposal aria-controls="proposal-panel" aria-expanded="false">제안 요약</button>
+    <button class="btn btn-ghost-dark reset" type="button" aria-label="처음부터" data-testid="demo-reset"><span class="ico" aria-hidden="true">↺</span><span class="lbl">처음부터</span></button>
+  </div>
+</header>
+
+<div id="app"></div>
+
+<div class="drawer-scrim" hidden data-close-proposal></div>
+<aside class="drawer" id="proposal-panel" data-testid="proposal-panel" role="dialog" aria-modal="true" aria-labelledby="proposal-h" hidden tabindex="-1"></aside>
+
+<div class="toast-region" aria-live="polite"></div>
+
+<script src="js/config.js"></script>
 <script src="js/data.js"></script>
 <script src="js/store.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/proposal.js"></script>
 <script src="js/public.js"></script>
 <script src="js/admin.js"></script>
+<script src="js/upload.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

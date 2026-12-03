@@ -1,136 +1,65 @@
-/* 예시 데이터: 카테고리, 사진 메타데이터, 촬영 요청서. 모두 지어낸 내용이다. */
-(function () {
-  'use strict';
+/* 기본 예시 데이터. 사진은 CC0 사진 26장(photos/manifest.json · CREDITS.md).
+   제목 · 장소 · 촬영일 · 촬영자 · 받은 횟수는 예시로 붙인 값이다(원본 사진의 실제 정보 아님). SEED_PHOTOS는 manifest에서 만든다. */
+var CATEGORIES = [
+  { id: 'event', name: '행사' },
+  { id: 'people', name: '사람' },
+  { id: 'space', name: '공간' },
+  { id: 'product', name: '제품' },
+  { id: 'site', name: '현장' },
+  { id: 'docs', name: '자료' }
+];
 
-  var CATEGORIES = [
-    { id: 'landscape', name: '풍경', en: 'Landscape', desc: '산, 바다, 들판', scenes: ['mountains', 'sea', 'dunes'], cover: 3 },
-    { id: 'city', name: '도시·건축', en: 'City', desc: '야경, 건물, 공간', scenes: ['city', 'architecture'], cover: 1 },
-    { id: 'event', name: '행사·현장', en: 'Event', desc: '공연, 시상식, 강연', scenes: ['event'], cover: 0 },
-    { id: 'people', name: '인물', en: 'People', desc: '프로필, 현장 인물', scenes: ['portrait'], cover: 1 },
-    { id: 'nature', name: '자연·계절', en: 'Season', desc: '숲, 꽃, 계절 풍경', scenes: ['forest', 'flowers'], cover: 2 },
-    { id: 'object', name: '사물·제품', en: 'Object', desc: '정물, 제품, 소품', scenes: ['stilllife'], cover: 0 }
+var POPULAR = ['벚꽃축제', '계단', '야경', '제품 촬영', '소장 자료'];
+
+// file = 원본 예시(긴 변 2400px, 처음 8장은 1200px) · preview = 긴 변 800px · thumb = 긴 변 400px
+// w · h · origBytes = 원본 파일의 실제 크기와 용량, sha256 = 원본 내용 지문(같은 파일 다시 올리기 거르기)
+var SEED_PHOTOS = [
+  {"id": "cherry-festival-park", "file": "photos/cherry-festival-park.jpg", "preview": "photos/preview/cherry-festival-park.jpg", "thumb": "photos/thumb/cherry-festival-park.jpg", "w": 2400, "h": 1140, "origBytes": 404138, "pw": 800, "ph": 380, "tw": 400, "th": 190, "sha256": "d4caf83aef331aa48ba6d7395c0049d385547844993e91b8f1b47b988158d5b5", "title": "벚꽃축제 · 공원의 벚나무", "place": "중앙 공원", "cat": "event", "date": "2025-04-05", "credit": "홍보팀", "keywords": ["벚꽃축제", "봄", "공원", "벚나무"], "downloads": 58, "added": "2025-11-28", "src": "Daderot (own work)", "srcUrl": "https://commons.wikimedia.org/wiki/File:Cherry_blossom_festival_2018_-_Yoyogi_Park_-_Tokyo,_Japan_-_DSC05581.jpg", "license": "CC0 1.0 (퍼블릭 도메인 기증)", "subject": "도쿄 요요기 공원 벚꽃축제 2018 (원본 제목: Cherry blossom festival 2018)"},
+  {"id": "library-stacks", "file": "photos/library-stacks.jpg", "preview": "photos/preview/library-stacks.jpg", "thumb": "photos/thumb/library-stacks.jpg", "w": 2400, "h": 1800, "origBytes": 389988, "pw": 800, "ph": 600, "tw": 400, "th": 300, "sha256": "6b5d181af2a8a4e0ff7203958f32eea521cb128168c626a9c388944c40d9671d", "title": "도서관 서가 사이 통로", "place": "도서관 2층", "cat": "space", "date": "2025-09-18", "credit": "홍보팀", "keywords": ["도서관", "서가", "실내", "건물"], "downloads": 31, "added": "2025-11-27", "src": "Jorge Mendoza (own work)", "srcUrl": "https://commons.wikimedia.org/wiki/File:Pasillo_de_la_Biblioteca_Vasconcelos.jpg", "license": "CC0 1.0 (퍼블릭 도메인 기증)", "subject": "멕시코시티 바스콘셀로스 도서관의 매달린 서가와 통로"},
+  {"id": "teapot", "file": "photos/teapot.jpg", "preview": "photos/preview/teapot.jpg", "thumb": "photos/thumb/teapot.jpg", "w": 2400, "h": 2400, "origBytes": 261978, "pw": 800, "ph": 800, "tw": 400, "th": 400, "sha256": "ad28c0960adec595c5401272dd95c6cd2494672c579fe06a9bde2260aa91e553", "title": "제품 촬영 · 흰 찻주전자", "place": "사진 스튜디오", "cat": "product", "date": "2025-10-02", "credit": "디자인팀", "keywords": ["찻주전자", "도자기", "회색 배경", "소장품"], "downloads": 19, "added": "2025-11-26", "src": "작가 미상 (영국 스태퍼드셔, 1740년경 제작) · The Metropolitan Museum of Art (촬영 · 공개)", "srcUrl": "https://commons.wikimedia.org/wiki/File:Teapot_MET_DP-13600-032.jpg", "license": "CC0 1.0 (The Met Open Access)", "subject": "메트로폴리탄 미술관 소장 흰 도자기 찻주전자"},
+  {"id": "cherry-festival-banner", "file": "photos/cherry-festival-banner.jpg", "preview": "photos/preview/cherry-festival-banner.jpg", "thumb": "photos/thumb/cherry-festival-banner.jpg", "w": 2400, "h": 1313, "origBytes": 400774, "pw": 800, "ph": 437, "tw": 400, "th": 219, "sha256": "708059650f55a5ce73bad3d3d17da565881aed82677f52cc2cc83b336c5bb988", "title": "벚꽃축제 · 거리에 건 현수막", "place": "축제 거리", "cat": "event", "date": "2025-04-05", "credit": "홍보팀", "keywords": ["벚꽃축제", "봄", "현수막", "거리"], "downloads": 44, "added": "2025-11-25", "src": "Higa4 (own work)", "srcUrl": "https://commons.wikimedia.org/wiki/File:Tokiwadaira_Sakura_Festival_02.jpg", "license": "CC0 1.0 (퍼블릭 도메인 기증)", "subject": "일본 마쓰도시 도키와다이라 벚꽃축제(常盤平さくらまつり) 2024 거리 현수막"},
+  {"id": "bridge-night", "file": "photos/bridge-night.jpg", "preview": "photos/preview/bridge-night.jpg", "thumb": "photos/thumb/bridge-night.jpg", "w": 2400, "h": 1341, "origBytes": 381779, "pw": 800, "ph": 447, "tw": 400, "th": 223, "sha256": "99280c94329634fc9ca09bb1ea5ca68c3d0d02810f91b3ed3c588a591b0f9ecd", "title": "강 위 다리 야경", "place": "강변 산책로", "cat": "space", "date": "2025-08-21", "credit": "홍보팀", "keywords": ["야경", "다리", "강", "도시"], "downloads": 37, "added": "2025-11-24", "src": "Wilfredo Rodríguez (Wilfredor) (own work)", "srcUrl": "https://commons.wikimedia.org/wiki/File:Sz%C3%A9chenyi_Chain_Bridge_in_Budapest_at_night.jpg", "license": "CC0 1.0 (퍼블릭 도메인 기증)", "subject": "부다페스트 세체니 다리 야경"},
+  {"id": "gallery-hall", "file": "photos/gallery-hall.jpg", "preview": "photos/preview/gallery-hall.jpg", "thumb": "photos/thumb/gallery-hall.jpg", "w": 2400, "h": 1600, "origBytes": 369838, "pw": 800, "ph": 533, "tw": 400, "th": 267, "sha256": "b717fd1d3550c8fa997e4e0d55b32536c9053c4a2e39f67f0df86813b6795192", "title": "기둥이 선 빈 전시실", "place": "별관 전시실", "cat": "space", "date": "2025-07-09", "credit": "홍보팀", "keywords": ["전시실", "기둥", "실내", "건물"], "downloads": 12, "added": "2025-11-21", "src": "Wilfredo Rodríguez (Wilfredor) (own work)", "srcUrl": "https://commons.wikimedia.org/wiki/File:Pinacoteca_de_Sao_Paulo_2.jpg", "license": "CC0 1.0 (퍼블릭 도메인 기증)", "subject": "상파울루 피나코테카 미술관의 빈 전시실"},
+  {"id": "hikers-path", "file": "photos/hikers-path.jpg", "preview": "photos/preview/hikers-path.jpg", "thumb": "photos/thumb/hikers-path.jpg", "w": 1804, "h": 2400, "origBytes": 396919, "pw": 601, "ph": 800, "tw": 301, "th": 400, "sha256": "698dddbbf17ee5286b450901253ea060f5bcf0f2b15c1956f672d6f92899f90b", "title": "숲길 돌계단을 오르는 두 사람", "place": "뒷산 산책로", "cat": "people", "date": "2025-05-17", "credit": "홍보팀", "keywords": ["뒷모습", "등산", "숲", "계단"], "downloads": 15, "added": "2025-11-20", "src": "Krishna k. sahh (own work)", "srcUrl": "https://commons.wikimedia.org/wiki/File:Two_hikers_ascending_a_stone-stepped_forest_path.jpg", "license": "CC0 1.0 (퍼블릭 도메인 기증)", "subject": "숲속 돌계단을 오르는 두 사람의 뒷모습"},
+  {"id": "lanterns-sky", "file": "photos/lanterns-sky.jpg", "preview": "photos/preview/lanterns-sky.jpg", "thumb": "photos/thumb/lanterns-sky.jpg", "w": 2400, "h": 1882, "origBytes": 373785, "pw": 800, "ph": 627, "tw": 400, "th": 313, "sha256": "85a616302f5bc834d13eaaef721a49bfc48d045bac1bd3a311b49a442fc855f2", "title": "등불축제 · 하늘에 건 등", "place": "축제 거리", "cat": "event", "date": "2025-02-12", "credit": "홍보팀", "keywords": ["등불축제", "등", "장식", "하늘"], "downloads": 26, "added": "2025-11-19", "src": "Balon Greyjoy (own work)", "srcUrl": "https://commons.wikimedia.org/wiki/File:20190202_Nagasaki_Chinese_New_Year_lantern-8.jpg", "license": "CC0 1.0 (퍼블릭 도메인 기증)", "subject": "나가사키 등불축제(長崎燈會) 2019 거리 등"},
+  {"id": "thread-spools", "file": "photos/thread-spools.jpg", "preview": "photos/preview/thread-spools.jpg", "thumb": "photos/thumb/thread-spools.jpg", "w": 2400, "h": 1657, "origBytes": 402413, "pw": 800, "ph": 552, "tw": 400, "th": 276, "sha256": "4d9d01d107dac442ef3790bcf50afd5a2e581c985cdb4dfecea8676e72dafa79", "title": "소재 · 색색의 실타래", "place": "소재 보관실", "cat": "product", "date": "2025-09-25", "credit": "디자인팀", "keywords": ["실타래", "색", "소재", "면사"], "downloads": 21, "added": "2025-11-18", "src": "Jebulon (own work)", "srcUrl": "https://commons.wikimedia.org/wiki/File:Bobines_fil_Rouffignac.jpg", "license": "CC0 1.0 (퍼블릭 도메인 기증)", "subject": "여러 색 면사 실타래"},
+  {"id": "autumn-forest", "file": "photos/autumn-forest.jpg", "preview": "photos/preview/autumn-forest.jpg", "thumb": "photos/thumb/autumn-forest.jpg", "w": 2400, "h": 1800, "origBytes": 399192, "pw": 800, "ph": 600, "tw": 400, "th": 300, "sha256": "38710b427d296c90c584faa011e9fadefd56c862b56ac5bb6f4ff51b1a8fe72e", "title": "가을 숲 · 단풍", "place": "수목원", "cat": "site", "date": "2025-10-28", "credit": "시설팀", "keywords": ["가을", "단풍", "숲", "계절"], "downloads": 9, "added": "2025-11-17", "src": "Gerda Arendt (own work)", "srcUrl": "https://commons.wikimedia.org/wiki/File:Foliage_in_forest_around_Malbach,_Ehrenbach.jpg", "license": "CC0 1.0 (퍼블릭 도메인 기증)", "subject": "독일 에렌바흐 근처 가을 숲"},
+  {"id": "old-map", "file": "photos/old-map.jpg", "preview": "photos/preview/old-map.jpg", "thumb": "photos/thumb/old-map.jpg", "w": 2400, "h": 1978, "origBytes": 388079, "pw": 800, "ph": 659, "tw": 400, "th": 329, "sha256": "d751e6f528b9a034b19c5f3f87d5570f2532be41e78073c268b9296ace336b00", "title": "소장 자료 · 옛 지도 판화", "place": "본관 3층 자료실", "cat": "docs", "date": "2025-03-18", "credit": "기록관리팀", "keywords": ["고지도", "지도", "판화", "기록"], "downloads": 7, "added": "2025-11-14", "src": "A1AA1A (촬영, 아키텐 박물관 소장 지도)", "srcUrl": "https://commons.wikimedia.org/wiki/File:Old_map_of_%22Bourdeaux%22.jpg", "license": "CC0 1.0 (퍼블릭 도메인 기증)", "subject": "옛 보르도 지도 판화 (아키텐 박물관 소장)"},
+  {"id": "fireworks-clocktower", "file": "photos/fireworks-clocktower.jpg", "preview": "photos/preview/fireworks-clocktower.jpg", "thumb": "photos/thumb/fireworks-clocktower.jpg", "w": 2400, "h": 1800, "origBytes": 372094, "pw": 800, "ph": 600, "tw": 400, "th": 300, "sha256": "77062324ded3cfc190498c68e20f62f67182c39f98995adab94804fa75a6470a", "title": "새해 불꽃놀이와 시계탑", "place": "시계탑 광장", "cat": "event", "date": "2025-01-01", "credit": "홍보팀", "keywords": ["불꽃놀이", "새해", "야경", "시계탑"], "downloads": 29, "added": "2025-11-13", "src": "MichalPL (own work)", "srcUrl": "https://commons.wikimedia.org/wiki/File:New_Year%27s_fireworks_in_Gliwice,_Silesian_Voivodeship,_Poland,_December_2024_January_2025.jpg", "license": "CC0 1.0 (퍼블릭 도메인 기증)", "subject": "폴란드 글리비체 새해 불꽃놀이 (2025-01-01)"},
+  {"id": "refinery-dusk", "file": "photos/refinery-dusk.jpg", "preview": "photos/preview/refinery-dusk.jpg", "thumb": "photos/thumb/refinery-dusk.jpg", "w": 2400, "h": 1600, "origBytes": 305179, "pw": 800, "ph": 533, "tw": 400, "th": 267, "sha256": "dd527eb83d184bd4dae3f266ede218f3bbe08c2ef7a960cb86c968ec52a406fc", "title": "해 질 녘 물가의 산업 현장", "place": "바닷가 공장 부지", "cat": "site", "date": "2025-08-30", "credit": "시설팀", "keywords": ["공장", "해 질 녘", "물가", "산업 현장"], "downloads": 8, "added": "2025-11-12", "src": "W.carter (own work)", "srcUrl": "https://commons.wikimedia.org/wiki/File:Sunset_over_Trommekilen_from_Norrkila_6.jpg", "license": "CC0 1.0 (퍼블릭 도메인 기증)", "subject": "스웨덴 브로피오르덴 해 질 녘, 멀리 정유 공장"},
+  {"id": "glass-vase", "file": "photos/glass-vase.jpg", "preview": "photos/preview/glass-vase.jpg", "thumb": "photos/thumb/glass-vase.jpg", "w": 1800, "h": 2400, "origBytes": 161233, "pw": 600, "ph": 800, "tw": 300, "th": 400, "sha256": "c1d4a0f58c15a7043dc458320eaa7461f3627db720758d02ffa3c1f4926056c1", "title": "제품 촬영 · 유리 꽃병", "place": "사진 스튜디오", "cat": "product", "date": "2025-10-02", "credit": "디자인팀", "keywords": ["꽃병", "유리", "회색 배경", "소장품"], "downloads": 14, "added": "2025-11-11", "src": "작가 미상 (19세기 추정) · The Metropolitan Museum of Art (촬영 · 공개)", "srcUrl": "https://commons.wikimedia.org/wiki/File:Vase_MET_DP-15435-008.jpg", "license": "CC0 1.0 (The Met Open Access)", "subject": "메트로폴리탄 미술관 이슬람 미술부 소장 유리 꽃병"},
+  {"id": "riverside-night", "file": "photos/riverside-night.jpg", "preview": "photos/preview/riverside-night.jpg", "thumb": "photos/thumb/riverside-night.jpg", "w": 2400, "h": 1600, "origBytes": 347823, "pw": 800, "ph": 533, "tw": 400, "th": 267, "sha256": "caf5ce5db90306f38965e97b2c9d5ed4406820bc473c1b845c720cb0b03312d8", "title": "강변 벤치 · 앉은 사람의 뒷모습", "place": "강변 공원", "cat": "people", "date": "2025-08-21", "credit": "홍보팀", "keywords": ["뒷모습", "야경", "강변", "벤치"], "downloads": 11, "added": "2025-11-10", "src": "Yourusernamewillbepublic2 (own work)", "srcUrl": "https://commons.wikimedia.org/wiki/File:Perth_City_at_Night_across_river.jpg", "license": "CC0 1.0 (퍼블릭 도메인 기증)", "subject": "호주 퍼스 강 건너 도심 야경과 벤치에 앉은 사람 실루엣"},
+  {"id": "snow-forest", "file": "photos/snow-forest.jpg", "preview": "photos/preview/snow-forest.jpg", "thumb": "photos/thumb/snow-forest.jpg", "w": 2400, "h": 1601, "origBytes": 395081, "pw": 800, "ph": 533, "tw": 400, "th": 267, "sha256": "bac9f1c93d001fdbca414da9db7a7e98d371808f50c79c7c18eb2f892c61ced5", "title": "겨울 숲 · 눈 덮인 나무", "place": "수목원", "cat": "site", "date": "2025-02-03", "credit": "시설팀", "keywords": ["겨울", "눈", "숲", "계절"], "downloads": 6, "added": "2025-11-07", "src": "Leonhard Lenz (own work)", "srcUrl": "https://commons.wikimedia.org/wiki/File:Forest_in_Frankfurt_with_snow_2025-02-16_01.jpg", "license": "CC0 1.0 (퍼블릭 도메인 기증)", "subject": "독일 프랑크푸르트(오데르) 눈 덮인 숲"},
+  {"id": "winter-vineyard", "file": "photos/winter-vineyard.jpg", "preview": "photos/preview/winter-vineyard.jpg", "thumb": "photos/thumb/winter-vineyard.jpg", "w": 2400, "h": 1616, "origBytes": 404286, "pw": 800, "ph": 539, "tw": 400, "th": 269, "sha256": "1e5a16a43ae2d0f0d35363ade54de0dede67ee97236e1f19d1a1b232bc7e9b3d", "title": "겨울 포도밭의 나무 줄", "place": "농장 현장", "cat": "site", "date": "2025-01-22", "credit": "시설팀", "keywords": ["포도밭", "겨울", "농장", "계절"], "downloads": 5, "added": "2025-11-06", "src": "W.carter (own work)", "srcUrl": "https://commons.wikimedia.org/wiki/File:Vines_in_Cateaux_Luna_vineyard_2.jpg", "license": "CC0 1.0 (퍼블릭 도메인 기증)", "subject": "스웨덴 뤼세실 포도밭의 겨울 포도나무 줄"},
+  {"id": "old-manual", "file": "photos/old-manual.jpg", "preview": "photos/preview/old-manual.jpg", "thumb": "photos/thumb/old-manual.jpg", "w": 2400, "h": 1696, "origBytes": 394644, "pw": 800, "ph": 565, "tw": 400, "th": 283, "sha256": "264f65fb2b9e98b0e214f9973d92f891f42d63a610dca2ba277e5f3b804f5771", "title": "소장 자료 · 옛 안내서 표지", "place": "본관 3층 자료실", "cat": "docs", "date": "2025-03-18", "credit": "기록관리팀", "keywords": ["옛 책", "표지", "뜨개질", "기록"], "downloads": 4, "added": "2025-11-05", "src": "Southwold1966 (촬영)", "srcUrl": "https://commons.wikimedia.org/wiki/File:C188a575_01.jpg", "license": "CC0 1.0 (퍼블릭 도메인 기증)", "subject": "19세기 영국 뜨개질 안내서 표지와 속표지"},
+  {"id": "cherry-path", "file": "photos/cherry-path.jpg", "preview": "photos/preview/cherry-path.jpg", "thumb": "photos/thumb/cherry-path.jpg", "w": 1200, "h": 900, "origBytes": 381218, "pw": 800, "ph": 600, "tw": 400, "th": 300, "sha256": "078533d9088b54cca2f8b177725e64006362cf9f382883cf2c62bd42592046d0", "title": "봄 · 벚꽃 핀 산책길", "place": "정문 산책길", "cat": "event", "date": "2025-04-03", "credit": "홍보팀", "keywords": ["벚꽃", "봄", "산책길", "캠퍼스"], "downloads": 41, "added": "2025-11-04", "src": "Gaijin Ninja (own work)", "srcUrl": "https://commons.wikimedia.org/wiki/File:CherryBlossomsUBC.JPG", "license": "CC0 1.0 (퍼블릭 도메인 기증)", "subject": "캐나다 UBC 캠퍼스의 벚꽃길"},
+  {"id": "spiral-stair", "file": "photos/spiral-stair.jpg", "preview": "photos/preview/spiral-stair.jpg", "thumb": "photos/thumb/spiral-stair.jpg", "w": 800, "h": 1200, "origBytes": 231290, "pw": 533, "ph": 800, "tw": 267, "th": 400, "sha256": "7ac856f3fba323546b88778cc6305d60e3ba4e1e51cce5ed0ff42cd5190e510c", "title": "별관 나선 계단", "place": "별관 1층", "cat": "space", "date": "2025-06-12", "credit": "홍보팀", "keywords": ["나선 계단", "계단", "건물", "실내"], "downloads": 18, "added": "2025-11-03", "src": "Jorge Mendoza (own work)", "srcUrl": "https://commons.wikimedia.org/wiki/File:Spiral_Staircase,_Keck_Center_(U.S._National_Academies)_(Portrait_View).jpg", "license": "CC0 1.0 (퍼블릭 도메인 기증)", "subject": "미국 Keck Center 나선 계단"},
+  {"id": "card-catalog", "file": "photos/card-catalog.jpg", "preview": "photos/preview/card-catalog.jpg", "thumb": "photos/thumb/card-catalog.jpg", "w": 1200, "h": 900, "origBytes": 252264, "pw": 800, "ph": 600, "tw": 400, "th": 300, "sha256": "01cd92b2078dcc18982b462047201bfbd5668d6c5357323a3b901c6c5ed55469", "title": "자료실 · 나무 카드 목록함", "place": "본관 3층 자료실", "cat": "docs", "date": "2025-03-18", "credit": "기록관리팀", "keywords": ["목록 서랍", "나무", "자료실", "기록"], "downloads": 9, "added": "2025-10-31", "src": "MarkBuckawicki (own work)", "srcUrl": "https://commons.wikimedia.org/wiki/File:Wooden_Card_Catalog_Furniture.jpg", "license": "CC0 1.0 (퍼블릭 도메인 기증)", "subject": "나무 카드 목록 서랍장"},
+  {"id": "auditorium", "file": "photos/auditorium.jpg", "preview": "photos/preview/auditorium.jpg", "thumb": "photos/thumb/auditorium.jpg", "w": 1200, "h": 900, "origBytes": 196411, "pw": 800, "ph": 600, "tw": 400, "th": 300, "sha256": "33ccdbdd2c99abd82c0154c25f6239ac6861d7d21a9ce2d1c76d8a4354d1e5b5", "title": "강연회 전 빈 객석", "place": "본관 강당", "cat": "people", "date": "2025-05-20", "credit": "홍보팀", "keywords": ["강당", "좌석", "학교", "실내"], "downloads": 27, "added": "2025-10-30", "src": "Warren LeMay", "srcUrl": "https://commons.wikimedia.org/wiki/File:Auditorium,_Old_Fines_Creek_School,_Fines_Creek,_NC_(32846404238).jpg", "license": "CC0 1.0 (퍼블릭 도메인 기증), Flickr 검토 통과", "subject": "미국 옛 학교 강당의 빈 좌석"},
+  {"id": "crane", "file": "photos/crane.jpg", "preview": "photos/preview/crane.jpg", "thumb": "photos/thumb/crane.jpg", "w": 1200, "h": 900, "origBytes": 75065, "pw": 800, "ph": 600, "tw": 400, "th": 300, "sha256": "ee2779a1c34686ed2158ea5e0fccb8add303b1343ba65a1713b74aad260023dc", "title": "증축 현장 · 타워크레인", "place": "동관 증축 부지", "cat": "site", "date": "2025-08-07", "credit": "시설팀", "keywords": ["크레인", "공사", "건설 현장", "하늘"], "downloads": 12, "added": "2025-10-29", "src": "Kurt Kaiser (own work)", "srcUrl": "https://commons.wikimedia.org/wiki/File:Construction_crane_rebuilding_Australian_Embassy.jpg", "license": "CC0 1.0 (퍼블릭 도메인 기증)", "subject": "호주 대사관 재건축 현장의 크레인"},
+  {"id": "stair-light", "file": "photos/stair-light.jpg", "preview": "photos/preview/stair-light.jpg", "thumb": "photos/thumb/stair-light.jpg", "w": 1200, "h": 675, "origBytes": 40037, "pw": 800, "ph": 450, "tw": 400, "th": 225, "sha256": "cb52f574a452e4635695c129a0d36abc89200da7033fc865eb454a0d15ac2ca6", "title": "본관 계단과 창으로 든 빛", "place": "본관 로비", "cat": "space", "date": "2025-06-12", "credit": "홍보팀", "keywords": ["계단", "창", "빛", "실내"], "downloads": 33, "added": "2025-10-28", "src": "Bart Lumber", "srcUrl": "https://commons.wikimedia.org/wiki/File:Staircase_of_the_BGK_Building_(26620981474).jpg", "license": "CC0 1.0 (퍼블릭 도메인 기증), Flickr 검토 통과", "subject": "폴란드 BGK 건물 계단"},
+  {"id": "cup", "file": "photos/cup.jpg", "preview": "photos/preview/cup.jpg", "thumb": "photos/thumb/cup.jpg", "w": 1200, "h": 824, "origBytes": 52486, "pw": 800, "ph": 549, "tw": 400, "th": 275, "sha256": "66fd7070387b07f776931b32753b0a2f539b33634390b71f68a17f1ee845cb88", "title": "제품 촬영 · 찻잔과 받침", "place": "사진 스튜디오", "cat": "product", "date": "2025-09-02", "credit": "디자인팀", "keywords": ["찻잔", "받침", "도자기", "흰 배경"], "downloads": 22, "added": "2025-10-24", "src": "Union Porcelain Works (제작) · The Metropolitan Museum of Art (촬영 · 공개)", "srcUrl": "https://commons.wikimedia.org/wiki/File:Coffee_Cup_and_Saucer_MET_DP258771.jpg", "license": "CC0 1.0 (The Met Open Access)", "subject": "메트로폴리탄 미술관 소장 커피잔과 받침"},
+  {"id": "old-books", "file": "photos/old-books.jpg", "preview": "photos/preview/old-books.jpg", "thumb": "photos/thumb/old-books.jpg", "w": 1168, "h": 1200, "origBytes": 247893, "pw": 779, "ph": 800, "tw": 389, "th": 400, "sha256": "e4c9b57b1822e206b346a413b2afe5b365e0cb0ec41691b58e9827ec1007a95f", "title": "소장 자료 · 오래된 책 더미", "place": "본관 3층 자료실", "cat": "docs", "date": "2025-03-18", "credit": "기록관리팀", "keywords": ["오래된 책", "책", "기록", "보존"], "downloads": 6, "added": "2025-10-22", "src": "Ch. Maderthoner (own work)", "srcUrl": "https://commons.wikimedia.org/wiki/File:Old_Books_01.JPG", "license": "CC0 1.0 (퍼블릭 도메인 기증)", "subject": "오래된 책 더미"}
+];
+
+// 요청서 예시: 희망일은 오늘을 기준으로 잡는다(지난 날짜에 "접수 · 새"가 남지 않게). 연락처는 가짜 번호 010-0000-xxxx
+var SEED_REQUESTS = (function () {
+  var z = function (n) { return String(n).padStart(2, '0'); };
+  var day = function (n) { var d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
+  return [
+    { no: 'R-0412', status: 'received', date: day(10), time: '14:00', place: '본관 1층 로비', purpose: '행사 기록', cuts: '30', memo: '개회사 · 단체 사진 · 부스 전경', name: '이하나', org: '홍보팀', contact: '010-0000-0412', created: day(-1) + ' 09:12' },
+    { no: 'R-0411', status: 'received', date: day(14), time: '10:00', place: '본관 강당', purpose: '보도자료', cuts: '15', memo: '', name: '박도윤', org: '총무팀', contact: '010-0000-0411', created: day(-2) + ' 16:40' },
+    { no: 'R-0408', status: 'review', date: day(18), time: '18:30', place: '정문 산책길', purpose: '홈페이지 게시', cuts: '20', memo: '야간 조명 켜진 뒤', name: '최민서', org: '기획팀', contact: '010-0000-0408', created: day(-5) + ' 11:05' },
+    { no: 'R-0402', status: 'scheduled', date: day(7), time: '13:00', place: '본관 앞', purpose: '행사 기록', cuts: '40', memo: '', name: '김사진', org: '홍보팀', contact: '010-0000-0402', created: day(-9) + ' 10:30' },
+    { no: 'R-0398', status: 'done', date: day(-6), time: '09:00', place: '동관 증축 부지', purpose: '기타', cuts: '10', memo: '공정률 기록', name: '정우진', org: '시설팀', contact: '010-0000-0398', created: day(-18) + ' 14:22' },
+    { no: 'R-0391', status: 'rejected', date: day(-12), time: '11:00', place: '미정', purpose: '기타', cuts: '', memo: '장소 미정으로 반려', name: '오지수', org: '외부', contact: '010-0000-0391', created: day(-25) + ' 08:50' }
   ];
-
-  var SCENE_TEXT = {
-    mountains: { titles: ['능선 너머로 해가 걸린 산', '겹겹이 이어진 산줄기', '호수에 비친 먼 산', '구름이 걸린 봉우리'], kw: ['산', '능선', '자연', '하늘'], places: ['강원 설악 일대', '지리산 노고단', '덕유산 향적봉', '소백산 비로봉'] },
-    sea: { titles: ['수평선 위 해넘이', '잔잔한 바다와 섬', '물결에 부서지는 햇빛', '바닷가 아침'], kw: ['바다', '수평선', '해안', '하늘'], places: ['강원 동해안', '제주 서쪽 해안', '남해 섬마을', '부산 해안 산책로'] },
-    dunes: { titles: ['완만하게 이어진 언덕', '들판 위로 지나는 바람', '계단식 논과 언덕', '구릉지 풍경'], kw: ['들판', '언덕', '농촌', '자연'], places: ['전남 보성', '경북 청송', '충남 서산', '전북 고창'] },
-    city: { titles: ['강 건너 도심 불빛', '퇴근길 빌딩 숲', '높은 곳에서 본 도시', '창문마다 켜진 불'], kw: ['도시', '야경', '빌딩', '스카이라인'], places: ['서울 도심', '부산 해운대 일대', '인천 송도', '대전 둔산'] },
-    architecture: { titles: ['반복되는 창의 리듬', '곡면 벽에 떨어진 빛', '오후 햇살 아래 건물 외벽', '그림자가 만든 선'], kw: ['건축', '건물', '외벽', '패턴', '디자인'], places: ['본관 외벽', '신관 로비', '연구동 중정', '문화관 진입로'] },
-    event: { titles: ['연말 행사 무대', '시상식 객석', '기조 강연 현장', '개막 공연 조명'], kw: ['행사', '무대', '조명', '현장', '관객'], places: ['대강당', '컨벤션홀 A', '야외 공연장', '세미나실 2'] },
-    portrait: { titles: ['창가에 선 인물', '역광 속 옆모습', '대표 프로필 촬영', '인터뷰 현장 인물'], kw: ['인물', '프로필', '실루엣', '사람'], places: ['스튜디오 1', '본관 회의실', '옥상 정원', '야외 광장'] },
-    forest: { titles: ['안개 낀 침엽수림', '빛이 스며드는 숲', '숲길 사이로 든 햇살', '나무가 겹친 숲'], kw: ['숲', '나무', '자연', '산책'], places: ['국립수목원 인근', '오대산 숲길', '한라산 둘레길', '광릉 숲'] },
-    flowers: { titles: ['햇살 아래 핀 꽃', '꽃밭 근접 촬영', '바람에 흔들리는 꽃', '정원의 오후'], kw: ['꽃', '식물', '정원', '근접'], places: ['사옥 정원', '시민 공원 화단', '온실 정원', '야생화 단지'] },
-    stilllife: { titles: ['테이블 위 소품', '창가 정물', '제품 연출 컷', '기념품 촬영'], kw: ['정물', '소품', '제품', '연출'], places: ['스튜디오 2', '홍보팀 촬영실', '스튜디오 1', '전시 준비실'] }
-  };
-
-  var PHOTOGRAPHERS = ['홍보팀 박지윤', '홍보팀 이도현', '외부 작가 정하람', '외부 작가 최서윤', '디자인팀 김민재'];
-  var USAGE = ['외부 공개 가능', '외부 공개 가능', '외부 공개 가능', '출처 표기 필요', '내부 전용'];
-  var RATIOS = [
-    { r: 3 / 2, o: 'landscape' }, { r: 3 / 2, o: 'landscape' }, { r: 16 / 9, o: 'landscape' }, { r: 4 / 3, o: 'landscape' },
-    { r: 2 / 3, o: 'portrait' }, { r: 4 / 5, o: 'portrait' }, { r: 1, o: 'square' }
-  ];
-  var SEASON = ['봄', '봄', '봄', '여름', '여름', '여름', '가을', '가을', '가을', '겨울', '겨울', '겨울'];
-
-  function build() {
-    var r = Art.rng(20261203);
-    var list = [];
-    var total = 108;
-    for (var i = 0; i < total; i++) {
-      var cat = CATEGORIES[i % CATEGORIES.length];
-      var scene = cat.scenes[Math.floor(r() * cat.scenes.length)];
-      if (i < CATEGORIES.length) scene = cat.scenes[cat.cover % cat.scenes.length] || cat.scenes[0];
-      var seed = 1000 + i * 7919;
-      var pl = Art.plan(scene, seed);
-      var t = SCENE_TEXT[scene];
-      var ratio = RATIOS[Math.floor(r() * RATIOS.length)];
-      if (scene === 'portrait' && r() < 0.7) ratio = RATIOS[4 + Math.floor(r() * 2)];
-      var year = 2019 + Math.floor(r() * 8);
-      var month = year === 2026 ? 1 + Math.floor(r() * 11) : 1 + Math.floor(r() * 12);
-      var day = 1 + Math.floor(r() * 27);
-      var date = year + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
-      var longSide = [6000, 6000, 7008, 8192, 5472][Math.floor(r() * 5)];
-      var W = ratio.r >= 1 ? longSide : Math.round(longSide * ratio.r);
-      var H = ratio.r >= 1 ? Math.round(longSide / ratio.r) : longSide;
-      var mp = (W * H) / 1e6;
-      var place = t.places[Math.floor(r() * t.places.length)];
-      var title = t.titles[Math.floor(r() * t.titles.length)];
-      var kw = t.kw.slice();
-      kw.push(pl.name);
-      kw.push(SEASON[month - 1]);
-      kw.push(place.split(' ')[0]);
-      if (pl.light === 'dark') kw.push('어두운');
-      kw.push(ratio.o === 'landscape' ? '가로' : ratio.o === 'portrait' ? '세로' : '정사각');
-      kw = kw.filter(function (v, idx) { return kw.indexOf(v) === idx; });
-      list.push({
-        id: 'P' + String(24001 + i * 37),
-        scene: scene,
-        seed: seed,
-        cat: cat.id,
-        title: title,
-        place: place,
-        date: date,
-        year: year,
-        ratio: ratio.r,
-        orient: ratio.o,
-        tone: pl.tone,
-        light: pl.light,
-        base: pl.base,
-        mood: pl.name,
-        w: W, h: H,
-        sizeMB: Math.round(mp * range(r, 0.42, 0.58) * 10) / 10,
-        by: PHOTOGRAPHERS[Math.floor(r() * PHOTOGRAPHERS.length)],
-        usage: USAGE[Math.floor(r() * USAGE.length)],
-        keywords: kw,
-        views: Math.floor(40 + r() * 1800),
-        downloads: Math.floor(r() * 320),
-        added: date
-      });
-    }
-    list.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
-    return list;
-  }
-  function range(r, a, b) { return a + (b - a) * r(); }
-
-  var PURPOSES = ['행사 기록', '홍보물 제작', '보도자료', '홈페이지 게시', '내부 기록', '기타'];
-  var STATUSES = [
-    { id: 'new', name: '접수' },
-    { id: 'review', name: '검토 중' },
-    { id: 'scheduled', name: '일정 확정' },
-    { id: 'done', name: '촬영 완료' },
-    { id: 'rejected', name: '반려' }
-  ];
-  var SHOOT_TYPES = ['행사 스케치', '인물 프로필', '단체 사진', '공간·건물', '제품·소품', '항공·전경'];
-
-  function seedRequests() {
-    var rows = [
-      ['2026-12-01', '2026-12-11', '14:00', '대강당', '행사 기록', 120, ['행사 스케치', '단체 사진'], '김수빈', '대외협력팀', 'scheduled', '시상 순서대로 수상자 단독 컷 꼭 필요합니다.'],
-      ['2026-12-01', '2026-12-09', '10:30', '스튜디오 1', '홈페이지 게시', 24, ['인물 프로필'], '이준호', '인사팀', 'review', '신규 입사자 8명, 1인당 3컷.'],
-      ['2026-12-02', '2026-12-15', '09:00', '본관 외부 전경', '홍보물 제작', 40, ['공간·건물', '항공·전경'], '박서연', '홍보팀', 'new', '맑은 날 오전 희망. 날씨 나쁘면 다음 주로.'],
-      ['2026-12-02', '2026-12-05', '16:00', '세미나실 2', '내부 기록', 30, ['행사 스케치'], '정민우', '연구기획팀', 'done', ''],
-      ['2026-12-02', '2026-12-18', '13:00', '전시 준비실', '홍보물 제작', 60, ['제품·소품'], '최유나', '디자인팀', 'new', '흰 배경 누끼용 컷 위주.'],
-      ['2026-12-03', '2026-12-12', '18:30', '컨벤션홀 A', '보도자료', 80, ['행사 스케치', '인물 프로필'], '한지훈', '대외협력팀', 'review', '보도자료 배포가 당일 밤이라 20컷은 당일 전달 필요.'],
-      ['2026-12-03', '2026-12-20', '11:00', '야외 광장', '행사 기록', 150, ['행사 스케치', '단체 사진', '항공·전경'], '오세린', '총무팀', 'new', ''],
-      ['2026-11-27', '2026-12-02', '15:00', '본관 회의실', '내부 기록', 15, ['단체 사진'], '윤도경', '경영지원팀', 'done', ''],
-      ['2026-11-26', '2026-12-04', '10:00', '연구동 중정', '홈페이지 게시', 36, ['공간·건물'], '서다은', '홍보팀', 'done', '리뉴얼 홈페이지 메인 배너 후보.'],
-      ['2026-11-25', '2026-12-08', '19:00', '외부 행사장', '기타', 200, ['행사 스케치'], '강태윤', '영업팀', 'rejected', '외부 행사장은 대행사 촬영으로 진행하기로 함.'],
-      ['2026-11-28', '2026-12-10', '14:30', '스튜디오 2', '홍보물 제작', 45, ['제품·소품', '인물 프로필'], '임하늘', '마케팅팀', 'scheduled', ''],
-      ['2026-11-29', '2026-12-16', '09:30', '대강당', '행사 기록', 100, ['행사 스케치', '단체 사진'], '조은채', '교육팀', 'review', '수료식. 단체 사진 반별 6장.']
-    ];
-    return rows.map(function (x, i) {
-      return {
-        id: 'REQ-' + x[0].slice(2, 4) + x[0].slice(5, 7) + '-' + String(31 + i).padStart(3, '0'),
-        createdAt: x[0], date: x[1], time: x[2], place: x[3], purpose: x[4], cuts: x[5], types: x[6],
-        manager: x[7], dept: x[8], status: x[9], note: x[10]
-      };
-    });
-  }
-
-  /* 저장소 예시 수치(데모용). 실제 서비스에서는 저장소 사용량 API에서 읽는다. */
-  var STORAGE_BASE = { originalsTB: 18.42, previewsTB: 0.57, photos: 1486200, monthlyGrowthTB: 0.85 };
-
-  window.DATA = {
-    CATEGORIES: CATEGORIES, SCENE_TEXT: SCENE_TEXT, PURPOSES: PURPOSES, STATUSES: STATUSES, SHOOT_TYPES: SHOOT_TYPES,
-    STORAGE_BASE: STORAGE_BASE, buildPhotos: build, seedRequests: seedRequests
-  };
 })();
+
+var STATUSES = [
+  { id: 'received', name: '접수' },
+  { id: 'review', name: '검토 중' },
+  { id: 'scheduled', name: '일정 확정' },
+  { id: 'done', name: '촬영 완료' },
+  { id: 'rejected', name: '반려' }
+];

@@ -1,0 +1,1089 @@
+{
+ "updated": "2026-12-04",
+ "about": "예시 사진 26장. 모두 Wikimedia Commons에서 CC0로 표시된 파일. subject = 원본의 실제 내용. 화면 제목 · 장소 · 촬영일은 화면에서 예시로 붙인다. 원본은 긴 변 2400px(첫 8장은 1200px), 미리보기는 긴 변 800px, 작은 미리보기(thumb)는 긴 변 400px. 400KB를 넘던 원본은 같은 픽셀 크기로 다시 압축했다(recompressed).",
+ "categories": [
+  {
+   "id": "event",
+   "name": "행사"
+  },
+  {
+   "id": "people",
+   "name": "사람"
+  },
+  {
+   "id": "space",
+   "name": "공간"
+  },
+  {
+   "id": "product",
+   "name": "제품"
+  },
+  {
+   "id": "site",
+   "name": "현장"
+  },
+  {
+   "id": "docs",
+   "name": "자료"
+  }
+ ],
+ "demoKeyword": {
+  "keyword": "벚꽃축제",
+  "split": "벚꽃|축제",
+  "photos": [
+   "cherry-festival-banner",
+   "cherry-festival-park"
+  ]
+ },
+ "photos": [
+  {
+   "id": "cherry-path",
+   "file": "cherry-path.jpg",
+   "preview": "preview/cherry-path.jpg",
+   "category": {
+    "id": "event",
+    "name": "행사"
+   },
+   "keywords": [
+    "벚꽃",
+    "봄",
+    "산책길",
+    "캠퍼스"
+   ],
+   "subject": "캐나다 UBC 캠퍼스의 벚꽃길",
+   "source": "https://commons.wikimedia.org/wiki/File:CherryBlossomsUBC.JPG",
+   "author": "Gaijin Ninja (own work)",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 1200,
+    "h": 900,
+    "bytes": 381218
+   },
+   "previewSize": {
+    "w": 800,
+    "h": 600,
+    "bytes": 154306
+   },
+   "sha256": "078533d9088b54cca2f8b177725e64006362cf9f382883cf2c62bd42592046d0",
+   "note": "1차로 받은 8장: 원본 긴 변 1200px (2400px 아님)",
+   "thumb": "thumb/cherry-path.jpg",
+   "thumbSize": {
+    "w": 400,
+    "h": 300,
+    "bytes": 32009
+   }
+  },
+  {
+   "id": "auditorium",
+   "file": "auditorium.jpg",
+   "preview": "preview/auditorium.jpg",
+   "category": {
+    "id": "people",
+    "name": "사람"
+   },
+   "keywords": [
+    "강당",
+    "좌석",
+    "학교",
+    "실내"
+   ],
+   "subject": "미국 옛 학교 강당의 빈 좌석",
+   "source": "https://commons.wikimedia.org/wiki/File:Auditorium,_Old_Fines_Creek_School,_Fines_Creek,_NC_(32846404238).jpg",
+   "author": "Warren LeMay",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증), Flickr 검토 통과",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 1200,
+    "h": 900,
+    "bytes": 196411
+   },
+   "previewSize": {
+    "w": 800,
+    "h": 600,
+    "bytes": 77865
+   },
+   "sha256": "33ccdbdd2c99abd82c0154c25f6239ac6861d7d21a9ce2d1c76d8a4354d1e5b5",
+   "note": "1차로 받은 8장: 원본 긴 변 1200px (2400px 아님)",
+   "thumb": "thumb/auditorium.jpg",
+   "thumbSize": {
+    "w": 400,
+    "h": 300,
+    "bytes": 22311
+   }
+  },
+  {
+   "id": "spiral-stair",
+   "file": "spiral-stair.jpg",
+   "preview": "preview/spiral-stair.jpg",
+   "category": {
+    "id": "space",
+    "name": "공간"
+   },
+   "keywords": [
+    "나선 계단",
+    "계단",
+    "건물",
+    "실내"
+   ],
+   "subject": "미국 Keck Center 나선 계단",
+   "source": "https://commons.wikimedia.org/wiki/File:Spiral_Staircase,_Keck_Center_(U.S._National_Academies)_(Portrait_View).jpg",
+   "author": "Jorge Mendoza (own work)",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 800,
+    "h": 1200,
+    "bytes": 231290
+   },
+   "previewSize": {
+    "w": 533,
+    "h": 800,
+    "bytes": 76830
+   },
+   "sha256": "7ac856f3fba323546b88778cc6305d60e3ba4e1e51cce5ed0ff42cd5190e510c",
+   "note": "1차로 받은 8장: 원본 긴 변 1200px (2400px 아님)",
+   "thumb": "thumb/spiral-stair.jpg",
+   "thumbSize": {
+    "w": 267,
+    "h": 400,
+    "bytes": 19050
+   }
+  },
+  {
+   "id": "stair-light",
+   "file": "stair-light.jpg",
+   "preview": "preview/stair-light.jpg",
+   "category": {
+    "id": "space",
+    "name": "공간"
+   },
+   "keywords": [
+    "계단",
+    "창",
+    "빛",
+    "실내"
+   ],
+   "subject": "폴란드 BGK 건물 계단",
+   "source": "https://commons.wikimedia.org/wiki/File:Staircase_of_the_BGK_Building_(26620981474).jpg",
+   "author": "Bart Lumber",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증), Flickr 검토 통과",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 1200,
+    "h": 675,
+    "bytes": 40037
+   },
+   "previewSize": {
+    "w": 800,
+    "h": 450,
+    "bytes": 14997
+   },
+   "sha256": "cb52f574a452e4635695c129a0d36abc89200da7033fc865eb454a0d15ac2ca6",
+   "note": "1차로 받은 8장: 원본 긴 변 1200px (2400px 아님)",
+   "thumb": "thumb/stair-light.jpg",
+   "thumbSize": {
+    "w": 400,
+    "h": 225,
+    "bytes": 5121
+   }
+  },
+  {
+   "id": "cup",
+   "file": "cup.jpg",
+   "preview": "preview/cup.jpg",
+   "category": {
+    "id": "product",
+    "name": "제품"
+   },
+   "keywords": [
+    "찻잔",
+    "받침",
+    "도자기",
+    "흰 배경"
+   ],
+   "subject": "메트로폴리탄 미술관 소장 커피잔과 받침",
+   "source": "https://commons.wikimedia.org/wiki/File:Coffee_Cup_and_Saucer_MET_DP258771.jpg",
+   "author": "Union Porcelain Works (제작) · The Metropolitan Museum of Art (촬영 · 공개)",
+   "license": "CC0 1.0 (The Met Open Access)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 1200,
+    "h": 824,
+    "bytes": 52486
+   },
+   "previewSize": {
+    "w": 800,
+    "h": 549,
+    "bytes": 21423
+   },
+   "sha256": "66fd7070387b07f776931b32753b0a2f539b33634390b71f68a17f1ee845cb88",
+   "note": "1차로 받은 8장: 원본 긴 변 1200px (2400px 아님)",
+   "thumb": "thumb/cup.jpg",
+   "thumbSize": {
+    "w": 400,
+    "h": 275,
+    "bytes": 6701
+   }
+  },
+  {
+   "id": "crane",
+   "file": "crane.jpg",
+   "preview": "preview/crane.jpg",
+   "category": {
+    "id": "site",
+    "name": "현장"
+   },
+   "keywords": [
+    "크레인",
+    "공사",
+    "건설 현장",
+    "하늘"
+   ],
+   "subject": "호주 대사관 재건축 현장의 크레인",
+   "source": "https://commons.wikimedia.org/wiki/File:Construction_crane_rebuilding_Australian_Embassy.jpg",
+   "author": "Kurt Kaiser (own work)",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 1200,
+    "h": 900,
+    "bytes": 75065
+   },
+   "previewSize": {
+    "w": 800,
+    "h": 600,
+    "bytes": 25298
+   },
+   "sha256": "ee2779a1c34686ed2158ea5e0fccb8add303b1343ba65a1713b74aad260023dc",
+   "note": "1차로 받은 8장: 원본 긴 변 1200px (2400px 아님)",
+   "thumb": "thumb/crane.jpg",
+   "thumbSize": {
+    "w": 400,
+    "h": 300,
+    "bytes": 6896
+   }
+  },
+  {
+   "id": "card-catalog",
+   "file": "card-catalog.jpg",
+   "preview": "preview/card-catalog.jpg",
+   "category": {
+    "id": "docs",
+    "name": "자료"
+   },
+   "keywords": [
+    "목록 서랍",
+    "나무",
+    "자료실",
+    "기록"
+   ],
+   "subject": "나무 카드 목록 서랍장",
+   "source": "https://commons.wikimedia.org/wiki/File:Wooden_Card_Catalog_Furniture.jpg",
+   "author": "MarkBuckawicki (own work)",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 1200,
+    "h": 900,
+    "bytes": 252264
+   },
+   "previewSize": {
+    "w": 800,
+    "h": 600,
+    "bytes": 100488
+   },
+   "sha256": "01cd92b2078dcc18982b462047201bfbd5668d6c5357323a3b901c6c5ed55469",
+   "note": "1차로 받은 8장: 원본 긴 변 1200px (2400px 아님)",
+   "thumb": "thumb/card-catalog.jpg",
+   "thumbSize": {
+    "w": 400,
+    "h": 300,
+    "bytes": 23571
+   }
+  },
+  {
+   "id": "old-books",
+   "file": "old-books.jpg",
+   "preview": "preview/old-books.jpg",
+   "category": {
+    "id": "docs",
+    "name": "자료"
+   },
+   "keywords": [
+    "오래된 책",
+    "책",
+    "기록",
+    "보존"
+   ],
+   "subject": "오래된 책 더미",
+   "source": "https://commons.wikimedia.org/wiki/File:Old_Books_01.JPG",
+   "author": "Ch. Maderthoner (own work)",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 1168,
+    "h": 1200,
+    "bytes": 247893
+   },
+   "previewSize": {
+    "w": 779,
+    "h": 800,
+    "bytes": 96777
+   },
+   "sha256": "e4c9b57b1822e206b346a413b2afe5b365e0cb0ec41691b58e9827ec1007a95f",
+   "note": "1차로 받은 8장: 원본 긴 변 1200px (2400px 아님)",
+   "thumb": "thumb/old-books.jpg",
+   "thumbSize": {
+    "w": 389,
+    "h": 400,
+    "bytes": 22739
+   }
+  },
+  {
+   "id": "cherry-festival-banner",
+   "file": "cherry-festival-banner.jpg",
+   "preview": "preview/cherry-festival-banner.jpg",
+   "category": {
+    "id": "event",
+    "name": "행사"
+   },
+   "keywords": [
+    "벚꽃축제",
+    "봄",
+    "현수막",
+    "거리"
+   ],
+   "subject": "일본 마쓰도시 도키와다이라 벚꽃축제(常盤平さくらまつり) 2024 거리 현수막",
+   "source": "https://commons.wikimedia.org/wiki/File:Tokiwadaira_Sakura_Festival_02.jpg",
+   "sourceTitle": "Tokiwadaira Sakura Festival 02.jpg",
+   "sourceSize": "4032x3024",
+   "author": "Higa4 (own work)",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 2400,
+    "h": 1313,
+    "bytes": 400774
+   },
+   "previewSize": {
+    "w": 800,
+    "h": 437,
+    "bytes": 112617
+   },
+   "sha256": "708059650f55a5ce73bad3d3d17da565881aed82677f52cc2cc83b336c5bb988",
+   "note": "아래쪽 상점 간판 · 안내판이 나오지 않게 위쪽만 잘라 씀",
+   "recompressed": {
+    "from": 744219,
+    "quality": 28,
+    "tool": "sharp mozjpeg"
+   },
+   "thumb": "thumb/cherry-festival-banner.jpg",
+   "thumbSize": {
+    "w": 400,
+    "h": 219,
+    "bytes": 28883
+   }
+  },
+  {
+   "id": "cherry-festival-park",
+   "file": "cherry-festival-park.jpg",
+   "preview": "preview/cherry-festival-park.jpg",
+   "category": {
+    "id": "event",
+    "name": "행사"
+   },
+   "keywords": [
+    "벚꽃축제",
+    "봄",
+    "공원",
+    "벚나무"
+   ],
+   "subject": "도쿄 요요기 공원 벚꽃축제 2018 (원본 제목: Cherry blossom festival 2018)",
+   "source": "https://commons.wikimedia.org/wiki/File:Cherry_blossom_festival_2018_-_Yoyogi_Park_-_Tokyo,_Japan_-_DSC05581.jpg",
+   "sourceTitle": "Cherry blossom festival 2018 - Yoyogi Park - Tokyo, Japan - DSC05581.jpg",
+   "sourceSize": "5472x3648",
+   "author": "Daderot (own work)",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 2400,
+    "h": 1140,
+    "bytes": 404138
+   },
+   "previewSize": {
+    "w": 800,
+    "h": 380,
+    "bytes": 112216
+   },
+   "sha256": "d4caf83aef331aa48ba6d7395c0049d385547844993e91b8f1b47b988158d5b5",
+   "note": "사람 얼굴이 보이지 않게 벚나무 윗부분만 잘라 씀",
+   "recompressed": {
+    "from": 583546,
+    "quality": 41,
+    "tool": "sharp mozjpeg"
+   },
+   "thumb": "thumb/cherry-festival-park.jpg",
+   "thumbSize": {
+    "w": 400,
+    "h": 190,
+    "bytes": 23349
+   }
+  },
+  {
+   "id": "fireworks-clocktower",
+   "file": "fireworks-clocktower.jpg",
+   "preview": "preview/fireworks-clocktower.jpg",
+   "category": {
+    "id": "event",
+    "name": "행사"
+   },
+   "keywords": [
+    "불꽃놀이",
+    "새해",
+    "야경",
+    "시계탑"
+   ],
+   "subject": "폴란드 글리비체 새해 불꽃놀이 (2025-01-01)",
+   "source": "https://commons.wikimedia.org/wiki/File:New_Year%27s_fireworks_in_Gliwice,_Silesian_Voivodeship,_Poland,_December_2024_January_2025.jpg",
+   "sourceTitle": "New Year's fireworks in Gliwice, Silesian Voivodeship, Poland, December 2024 January 2025.jpg",
+   "sourceSize": "4000x3000",
+   "author": "MichalPL (own work)",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 2400,
+    "h": 1800,
+    "bytes": 372094
+   },
+   "previewSize": {
+    "w": 800,
+    "h": 600,
+    "bytes": 45268
+   },
+   "sha256": "77062324ded3cfc190498c68e20f62f67182c39f98995adab94804fa75a6470a",
+   "thumb": "thumb/fireworks-clocktower.jpg",
+   "thumbSize": {
+    "w": 400,
+    "h": 300,
+    "bytes": 9949
+   }
+  },
+  {
+   "id": "lanterns-sky",
+   "file": "lanterns-sky.jpg",
+   "preview": "preview/lanterns-sky.jpg",
+   "category": {
+    "id": "event",
+    "name": "행사"
+   },
+   "keywords": [
+    "등불축제",
+    "등",
+    "장식",
+    "하늘"
+   ],
+   "subject": "나가사키 등불축제(長崎燈會) 2019 거리 등",
+   "source": "https://commons.wikimedia.org/wiki/File:20190202_Nagasaki_Chinese_New_Year_lantern-8.jpg",
+   "sourceTitle": "20190202 Nagasaki Chinese New Year lantern-8.jpg",
+   "sourceSize": "5760x3840",
+   "author": "Balon Greyjoy (own work)",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 2400,
+    "h": 1882,
+    "bytes": 373785
+   },
+   "previewSize": {
+    "w": 800,
+    "h": 627,
+    "bytes": 67083
+   },
+   "sha256": "85a616302f5bc834d13eaaef721a49bfc48d045bac1bd3a311b49a442fc855f2",
+   "note": "왼쪽 건물 · 간판이 나오지 않게 왼쪽 15%를 잘라 씀",
+   "thumb": "thumb/lanterns-sky.jpg",
+   "thumbSize": {
+    "w": 400,
+    "h": 313,
+    "bytes": 18165
+   }
+  },
+  {
+   "id": "riverside-night",
+   "file": "riverside-night.jpg",
+   "preview": "preview/riverside-night.jpg",
+   "category": {
+    "id": "people",
+    "name": "사람"
+   },
+   "keywords": [
+    "뒷모습",
+    "야경",
+    "강변",
+    "벤치"
+   ],
+   "subject": "호주 퍼스 강 건너 도심 야경과 벤치에 앉은 사람 실루엣",
+   "source": "https://commons.wikimedia.org/wiki/File:Perth_City_at_Night_across_river.jpg",
+   "sourceTitle": "Perth City at Night across river.jpg",
+   "sourceSize": "5472x3648",
+   "author": "Yourusernamewillbepublic2 (own work)",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 2400,
+    "h": 1600,
+    "bytes": 347823
+   },
+   "previewSize": {
+    "w": 800,
+    "h": 533,
+    "bytes": 37482
+   },
+   "sha256": "caf5ce5db90306f38965e97b2c9d5ed4406820bc473c1b845c720cb0b03312d8",
+   "thumb": "thumb/riverside-night.jpg",
+   "thumbSize": {
+    "w": 400,
+    "h": 267,
+    "bytes": 8736
+   }
+  },
+  {
+   "id": "hikers-path",
+   "file": "hikers-path.jpg",
+   "preview": "preview/hikers-path.jpg",
+   "category": {
+    "id": "people",
+    "name": "사람"
+   },
+   "keywords": [
+    "뒷모습",
+    "등산",
+    "숲",
+    "계단"
+   ],
+   "subject": "숲속 돌계단을 오르는 두 사람의 뒷모습",
+   "source": "https://commons.wikimedia.org/wiki/File:Two_hikers_ascending_a_stone-stepped_forest_path.jpg",
+   "sourceTitle": "Two hikers ascending a stone-stepped forest path.jpg",
+   "sourceSize": "4160x5536",
+   "author": "Krishna k. sahh (own work)",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 1804,
+    "h": 2400,
+    "bytes": 396919
+   },
+   "previewSize": {
+    "w": 601,
+    "h": 800,
+    "bytes": 117672
+   },
+   "sha256": "698dddbbf17ee5286b450901253ea060f5bcf0f2b15c1956f672d6f92899f90b",
+   "recompressed": {
+    "from": 494130,
+    "quality": 48,
+    "tool": "sharp mozjpeg"
+   },
+   "thumb": "thumb/hikers-path.jpg",
+   "thumbSize": {
+    "w": 301,
+    "h": 400,
+    "bytes": 33936
+   }
+  },
+  {
+   "id": "bridge-night",
+   "file": "bridge-night.jpg",
+   "preview": "preview/bridge-night.jpg",
+   "category": {
+    "id": "space",
+    "name": "공간"
+   },
+   "keywords": [
+    "야경",
+    "다리",
+    "강",
+    "도시"
+   ],
+   "subject": "부다페스트 세체니 다리 야경",
+   "source": "https://commons.wikimedia.org/wiki/File:Sz%C3%A9chenyi_Chain_Bridge_in_Budapest_at_night.jpg",
+   "sourceTitle": "Széchenyi Chain Bridge in Budapest at night.jpg",
+   "sourceSize": "3580x2000",
+   "author": "Wilfredo Rodríguez (Wilfredor) (own work)",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 2400,
+    "h": 1341,
+    "bytes": 381779
+   },
+   "previewSize": {
+    "w": 800,
+    "h": 447,
+    "bytes": 72030
+   },
+   "sha256": "99280c94329634fc9ca09bb1ea5ca68c3d0d02810f91b3ed3c588a591b0f9ecd",
+   "thumb": "thumb/bridge-night.jpg",
+   "thumbSize": {
+    "w": 400,
+    "h": 223,
+    "bytes": 16984
+   }
+  },
+  {
+   "id": "library-stacks",
+   "file": "library-stacks.jpg",
+   "preview": "preview/library-stacks.jpg",
+   "category": {
+    "id": "space",
+    "name": "공간"
+   },
+   "keywords": [
+    "도서관",
+    "서가",
+    "실내",
+    "건물"
+   ],
+   "subject": "멕시코시티 바스콘셀로스 도서관의 매달린 서가와 통로",
+   "source": "https://commons.wikimedia.org/wiki/File:Pasillo_de_la_Biblioteca_Vasconcelos.jpg",
+   "sourceTitle": "Pasillo de la Biblioteca Vasconcelos.jpg",
+   "sourceSize": "3264x2448",
+   "author": "Jorge Mendoza (own work)",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 2400,
+    "h": 1800,
+    "bytes": 389988
+   },
+   "previewSize": {
+    "w": 800,
+    "h": 600,
+    "bytes": 101174
+   },
+   "sha256": "6b5d181af2a8a4e0ff7203958f32eea521cb128168c626a9c388944c40d9671d",
+   "thumb": "thumb/library-stacks.jpg",
+   "thumbSize": {
+    "w": 400,
+    "h": 300,
+    "bytes": 26154
+   }
+  },
+  {
+   "id": "gallery-hall",
+   "file": "gallery-hall.jpg",
+   "preview": "preview/gallery-hall.jpg",
+   "category": {
+    "id": "space",
+    "name": "공간"
+   },
+   "keywords": [
+    "전시실",
+    "기둥",
+    "실내",
+    "건물"
+   ],
+   "subject": "상파울루 피나코테카 미술관의 빈 전시실",
+   "source": "https://commons.wikimedia.org/wiki/File:Pinacoteca_de_Sao_Paulo_2.jpg",
+   "sourceTitle": "Pinacoteca de Sao Paulo 2.jpg",
+   "sourceSize": "6000x4000",
+   "author": "Wilfredo Rodríguez (Wilfredor) (own work)",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 2400,
+    "h": 1600,
+    "bytes": 369838
+   },
+   "previewSize": {
+    "w": 800,
+    "h": 533,
+    "bytes": 41582
+   },
+   "sha256": "b717fd1d3550c8fa997e4e0d55b32536c9053c4a2e39f67f0df86813b6795192",
+   "thumb": "thumb/gallery-hall.jpg",
+   "thumbSize": {
+    "w": 400,
+    "h": 267,
+    "bytes": 11247
+   }
+  },
+  {
+   "id": "refinery-dusk",
+   "file": "refinery-dusk.jpg",
+   "preview": "preview/refinery-dusk.jpg",
+   "category": {
+    "id": "site",
+    "name": "현장"
+   },
+   "keywords": [
+    "공장",
+    "해 질 녘",
+    "물가",
+    "산업 현장"
+   ],
+   "subject": "스웨덴 브로피오르덴 해 질 녘, 멀리 정유 공장",
+   "source": "https://commons.wikimedia.org/wiki/File:Sunset_over_Trommekilen_from_Norrkila_6.jpg",
+   "sourceTitle": "Sunset over Trommekilen from Norrkila 6.jpg",
+   "sourceSize": "4803x3202",
+   "author": "W.carter (own work)",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 2400,
+    "h": 1600,
+    "bytes": 305179
+   },
+   "previewSize": {
+    "w": 800,
+    "h": 533,
+    "bytes": 48232
+   },
+   "sha256": "dd527eb83d184bd4dae3f266ede218f3bbe08c2ef7a960cb86c968ec52a406fc",
+   "thumb": "thumb/refinery-dusk.jpg",
+   "thumbSize": {
+    "w": 400,
+    "h": 267,
+    "bytes": 12703
+   }
+  },
+  {
+   "id": "autumn-forest",
+   "file": "autumn-forest.jpg",
+   "preview": "preview/autumn-forest.jpg",
+   "category": {
+    "id": "site",
+    "name": "현장"
+   },
+   "keywords": [
+    "가을",
+    "단풍",
+    "숲",
+    "계절"
+   ],
+   "subject": "독일 에렌바흐 근처 가을 숲",
+   "source": "https://commons.wikimedia.org/wiki/File:Foliage_in_forest_around_Malbach,_Ehrenbach.jpg",
+   "sourceTitle": "Foliage in forest around Malbach, Ehrenbach.jpg",
+   "sourceSize": "4000x3000",
+   "author": "Gerda Arendt (own work)",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 2400,
+    "h": 1800,
+    "bytes": 399192
+   },
+   "previewSize": {
+    "w": 800,
+    "h": 600,
+    "bytes": 115884
+   },
+   "sha256": "38710b427d296c90c584faa011e9fadefd56c862b56ac5bb6f4ff51b1a8fe72e",
+   "recompressed": {
+    "from": 599049,
+    "quality": 41,
+    "tool": "sharp mozjpeg"
+   },
+   "thumb": "thumb/autumn-forest.jpg",
+   "thumbSize": {
+    "w": 400,
+    "h": 300,
+    "bytes": 22880
+   }
+  },
+  {
+   "id": "snow-forest",
+   "file": "snow-forest.jpg",
+   "preview": "preview/snow-forest.jpg",
+   "category": {
+    "id": "site",
+    "name": "현장"
+   },
+   "keywords": [
+    "겨울",
+    "눈",
+    "숲",
+    "계절"
+   ],
+   "subject": "독일 프랑크푸르트(오데르) 눈 덮인 숲",
+   "source": "https://commons.wikimedia.org/wiki/File:Forest_in_Frankfurt_with_snow_2025-02-16_01.jpg",
+   "sourceTitle": "Forest in Frankfurt with snow 2025-02-16 01.jpg",
+   "sourceSize": "8368x5584",
+   "author": "Leonhard Lenz (own work)",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 2400,
+    "h": 1601,
+    "bytes": 395081
+   },
+   "previewSize": {
+    "w": 800,
+    "h": 533,
+    "bytes": 117397
+   },
+   "sha256": "bac9f1c93d001fdbca414da9db7a7e98d371808f50c79c7c18eb2f892c61ced5",
+   "recompressed": {
+    "from": 853784,
+    "quality": 25,
+    "tool": "sharp mozjpeg"
+   },
+   "thumb": "thumb/snow-forest.jpg",
+   "thumbSize": {
+    "w": 400,
+    "h": 267,
+    "bytes": 31097
+   }
+  },
+  {
+   "id": "winter-vineyard",
+   "file": "winter-vineyard.jpg",
+   "preview": "preview/winter-vineyard.jpg",
+   "category": {
+    "id": "site",
+    "name": "현장"
+   },
+   "keywords": [
+    "포도밭",
+    "겨울",
+    "농장",
+    "계절"
+   ],
+   "subject": "스웨덴 뤼세실 포도밭의 겨울 포도나무 줄",
+   "source": "https://commons.wikimedia.org/wiki/File:Vines_in_Cateaux_Luna_vineyard_2.jpg",
+   "sourceTitle": "Vines in Cateaux Luna vineyard 2.jpg",
+   "sourceSize": "5418x3648",
+   "author": "W.carter (own work)",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 2400,
+    "h": 1616,
+    "bytes": 404286
+   },
+   "previewSize": {
+    "w": 800,
+    "h": 539,
+    "bytes": 116174
+   },
+   "sha256": "1e5a16a43ae2d0f0d35363ade54de0dede67ee97236e1f19d1a1b232bc7e9b3d",
+   "recompressed": {
+    "from": 742217,
+    "quality": 34,
+    "tool": "sharp mozjpeg"
+   },
+   "thumb": "thumb/winter-vineyard.jpg",
+   "thumbSize": {
+    "w": 400,
+    "h": 269,
+    "bytes": 27474
+   }
+  },
+  {
+   "id": "teapot",
+   "file": "teapot.jpg",
+   "preview": "preview/teapot.jpg",
+   "category": {
+    "id": "product",
+    "name": "제품"
+   },
+   "keywords": [
+    "찻주전자",
+    "도자기",
+    "회색 배경",
+    "소장품"
+   ],
+   "subject": "메트로폴리탄 미술관 소장 흰 도자기 찻주전자",
+   "source": "https://commons.wikimedia.org/wiki/File:Teapot_MET_DP-13600-032.jpg",
+   "sourceTitle": "Teapot MET DP-13600-032.jpg",
+   "sourceSize": "4000x4000",
+   "author": "작가 미상 (영국 스태퍼드셔, 1740년경 제작) · The Metropolitan Museum of Art (촬영 · 공개)",
+   "license": "CC0 1.0 (The Met Open Access)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 2400,
+    "h": 2400,
+    "bytes": 261978
+   },
+   "previewSize": {
+    "w": 800,
+    "h": 800,
+    "bytes": 35314
+   },
+   "sha256": "ad28c0960adec595c5401272dd95c6cd2494672c579fe06a9bde2260aa91e553",
+   "thumb": "thumb/teapot.jpg",
+   "thumbSize": {
+    "w": 400,
+    "h": 400,
+    "bytes": 9746
+   }
+  },
+  {
+   "id": "glass-vase",
+   "file": "glass-vase.jpg",
+   "preview": "preview/glass-vase.jpg",
+   "category": {
+    "id": "product",
+    "name": "제품"
+   },
+   "keywords": [
+    "꽃병",
+    "유리",
+    "회색 배경",
+    "소장품"
+   ],
+   "subject": "메트로폴리탄 미술관 이슬람 미술부 소장 유리 꽃병",
+   "source": "https://commons.wikimedia.org/wiki/File:Vase_MET_DP-15435-008.jpg",
+   "sourceTitle": "Vase MET DP-15435-008.jpg",
+   "sourceSize": "3000x4000",
+   "author": "작가 미상 (19세기 추정) · The Metropolitan Museum of Art (촬영 · 공개)",
+   "license": "CC0 1.0 (The Met Open Access)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 1800,
+    "h": 2400,
+    "bytes": 161233
+   },
+   "previewSize": {
+    "w": 600,
+    "h": 800,
+    "bytes": 16398
+   },
+   "sha256": "c1d4a0f58c15a7043dc458320eaa7461f3627db720758d02ffa3c1f4926056c1",
+   "thumb": "thumb/glass-vase.jpg",
+   "thumbSize": {
+    "w": 300,
+    "h": 400,
+    "bytes": 4608
+   }
+  },
+  {
+   "id": "thread-spools",
+   "file": "thread-spools.jpg",
+   "preview": "preview/thread-spools.jpg",
+   "category": {
+    "id": "product",
+    "name": "제품"
+   },
+   "keywords": [
+    "실타래",
+    "색",
+    "소재",
+    "면사"
+   ],
+   "subject": "여러 색 면사 실타래",
+   "source": "https://commons.wikimedia.org/wiki/File:Bobines_fil_Rouffignac.jpg",
+   "sourceTitle": "Bobines fil Rouffignac.jpg",
+   "sourceSize": "4427x3056",
+   "author": "Jebulon (own work)",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 2400,
+    "h": 1657,
+    "bytes": 402413
+   },
+   "previewSize": {
+    "w": 800,
+    "h": 552,
+    "bytes": 112640
+   },
+   "sha256": "4d9d01d107dac442ef3790bcf50afd5a2e581c985cdb4dfecea8676e72dafa79",
+   "recompressed": {
+    "from": 498085,
+    "quality": 51,
+    "tool": "sharp mozjpeg"
+   },
+   "thumb": "thumb/thread-spools.jpg",
+   "thumbSize": {
+    "w": 400,
+    "h": 276,
+    "bytes": 30872
+   }
+  },
+  {
+   "id": "old-map",
+   "file": "old-map.jpg",
+   "preview": "preview/old-map.jpg",
+   "category": {
+    "id": "docs",
+    "name": "자료"
+   },
+   "keywords": [
+    "고지도",
+    "지도",
+    "판화",
+    "기록"
+   ],
+   "subject": "옛 보르도 지도 판화 (아키텐 박물관 소장)",
+   "source": "https://commons.wikimedia.org/wiki/File:Old_map_of_%22Bourdeaux%22.jpg",
+   "sourceTitle": "Old map of \"Bourdeaux\".jpg",
+   "sourceSize": "4109x3387",
+   "author": "A1AA1A (촬영, 아키텐 박물관 소장 지도)",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 2400,
+    "h": 1978,
+    "bytes": 388079
+   },
+   "previewSize": {
+    "w": 800,
+    "h": 659,
+    "bytes": 93928
+   },
+   "sha256": "d751e6f528b9a034b19c5f3f87d5570f2532be41e78073c268b9296ace336b00",
+   "thumb": "thumb/old-map.jpg",
+   "thumbSize": {
+    "w": 400,
+    "h": 329,
+    "bytes": 19807
+   }
+  },
+  {
+   "id": "old-manual",
+   "file": "old-manual.jpg",
+   "preview": "preview/old-manual.jpg",
+   "category": {
+    "id": "docs",
+    "name": "자료"
+   },
+   "keywords": [
+    "옛 책",
+    "표지",
+    "뜨개질",
+    "기록"
+   ],
+   "subject": "19세기 영국 뜨개질 안내서 표지와 속표지",
+   "source": "https://commons.wikimedia.org/wiki/File:C188a575_01.jpg",
+   "sourceTitle": "C188a575 01.jpg",
+   "sourceSize": "3676x2598",
+   "author": "Southwold1966 (촬영)",
+   "license": "CC0 1.0 (퍼블릭 도메인 기증)",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "original": {
+    "w": 2400,
+    "h": 1696,
+    "bytes": 394644
+   },
+   "previewSize": {
+    "w": 800,
+    "h": 565,
+    "bytes": 113022
+   },
+   "sha256": "264f65fb2b9e98b0e214f9973d92f891f42d63a610dca2ba277e5f3b804f5771",
+   "recompressed": {
+    "from": 434913,
+    "quality": 54,
+    "tool": "sharp mozjpeg"
+   },
+   "thumb": "thumb/old-manual.jpg",
+   "thumbSize": {
+    "w": 400,
+    "h": 283,
+    "bytes": 24348
+   }
+  }
+ ]
+}
