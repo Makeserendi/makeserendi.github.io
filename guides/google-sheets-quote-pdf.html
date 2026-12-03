@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>구글시트에 한 줄 적으면 견적서 PDF가 만들어지고 메일로 가게 하기 · 메이크세렌디</title>
+<meta name="description" content="구글시트에 고객·품목·수량·단가만 적으면 구글문서 양식으로 견적서를 만들고 PDF로 저장해 고객에게 메일까지 보내는 Apps Script 코드. 복사해서 바로 사용.">
+<link rel="canonical" href="https://makeserendi.github.io/guides/google-sheets-quote-pdf.html">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header><a href="../">메이크세렌디</a> · 자동화 가이드</header>
+
+<h1>구글시트에 한 줄 적으면<br>견적서 PDF가 만들어지고 메일로 가게 하기</h1>
+<p class="lead">견적서·발주서·거래명세서처럼 양식이 정해진 문서를 매번 복사해서 고치고 PDF로 저장하고 메일에 붙이고 계신가요? 시트에 한 줄 적고 상태를 ‘작성’으로 바꾸면 나머지는 자동으로 됩니다.</p>
+
+<h2>1. 견적서 양식 만들기 (구글 문서)</h2>
+<p>평소 쓰던 견적서를 구글 문서로 만들고, 바뀌는 자리에 아래처럼 중괄호 두 개로 이름을 적습니다.</p>
+<pre><code>견적서                         {{날짜}}
+받는 분: {{고객명}} 귀하
+
+품목: {{품목}}
+수량: {{수량}}
+단가: {{단가}}원
+합계: {{합계}}원</code></pre>
+<p>문서 주소 <code>docs.google.com/document/d/<b>여기</b>/edit</code>의 굵은 부분이 양식 ID입니다. PDF를 모아 둘 드라이브 폴더의 ID도 확인해 두세요.</p>
+
+<h2>2. 시트 만들기</h2>
+<p>새 구글 시트에 탭 이름을 <code>견적</code>으로 하고, 1행에 다음 제목을 적습니다.</p>
+<pre><code>고객명 | 이메일 | 품목 | 수량 | 단가 | 상태</code></pre>
+
+<h2>3. 코드 붙여 넣기</h2>
+<p>시트에서 <b>확장 프로그램 → Apps Script</b>를 열고 아래를 붙여 넣습니다.</p>
+<pre><code>// ── 여기만 바꾸세요 ─────────────────────────
+const TEMPLATE_DOC_ID = '양식_문서_ID';
+const OUTPUT_FOLDER_ID = 'PDF_폴더_ID';
+// ─────────────────────────────────────────
+
+function makeQuotes() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('견적');
+  const values = sheet.getDataRange().getValues();
+  const head = values[0];
+  const col = name =&gt; head.indexOf(name);
+  const folder = DriveApp.getFolderById(OUTPUT_FOLDER_ID);
+  const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+
+  for (let i = 1; i &lt; values.length; i++) {
+    const r = values[i];
+    if (r[col('상태')] !== '작성') continue;
+
+    const customer = r[col('고객명')];
+    const qty = Number(r[col('수량')]);
+    const price = Number(r[col('단가')]);
+    const name = `견적서_${customer}_${today}`;
+
+    const copy = DriveApp.getFileById(TEMPLATE_DOC_ID).makeCopy(name, folder);
+    const doc = DocumentApp.openById(copy.getId());
+    const fields = {
+      '날짜': today,
+      '고객명': customer,
+      '품목': r[col('품목')],
+      '수량': qty.toLocaleString(),
+      '단가': price.toLocaleString(),
+      '합계': (qty * price).toLocaleString(),
+    };
+    Object.entries(fields).forEach(([key, value]) =&gt; {
+      doc.getBody().replaceText(`\\{\\{${key}\\}\\}`, String(value));
+    });
+    doc.saveAndClose();
+
+    const pdf = copy.getAs(MimeType.PDF).setName(name + '.pdf');
+    folder.createFile(pdf);
+
+    const email = r[col('이메일')];
+    if (email) {
+      MailApp.sendEmail({
+        to: email,
+        subject: `[견적서] ${r[col('품목')]}`,
+        body: `${customer}님, 요청하신 견적서를 첨부드립니다.\n확인 후 궁금하신 점은 이 메일로 회신 주세요.`,
+        attachments: [pdf],
+      });
+    }
+    sheet.getRange(i + 1, col('상태') + 1).setValue(email ? '보냄' : 'PDF 저장');
+  }
+}
+
+// 시트 위쪽에 ‘견적서’ 메뉴를 만들어 버튼처럼 쓰기
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('견적서').addItem('작성 상태 견적서 만들기', 'makeQuotes').addToUi();
+}</code></pre>
+
+<h2>4. 쓰는 법</h2>
+<ol>
+  <li>시트에 한 줄 적고 <b>상태</b> 칸에 <code>작성</code>이라고 씁니다.</li>
+  <li>시트를 새로고침하면 위쪽에 ‘견적서’ 메뉴가 생깁니다. <b>작성 상태 견적서 만들기</b>를 누르세요. (처음 한 번은 권한 허용)</li>
+  <li>폴더에 PDF가 생기고, 이메일 칸이 있으면 고객에게 메일이 갑니다. 상태가 ‘보냄’으로 바뀝니다.</li>
+</ol>
+
+<h2>자주 막히는 곳</h2>
+<ul>
+  <li><b>품목이 여러 줄인 견적서</b> — 이 코드는 품목 한 줄용입니다. 표 형태로 여러 품목을 넣으려면 표 행을 늘리는 코드가 더 필요합니다.</li>
+  <li><b>메일이 스팸함으로 가요</b> — 개인 Gmail보다 회사 도메인(Google Workspace) 계정에서 보내는 게 낫습니다.</li>
+  <li><b>하루 메일 한도</b> — 개인 Gmail은 하루 100통 안팎으로 제한됩니다.</li>
+</ul>
+
+<div class="box">
+  <b>우리 회사 양식이 더 복잡하다면</b>
+  <p>여러 품목 표, 부가세 계산, 거래처별 단가표, 세금계산서 정보까지 들어가는 문서도 자동으로 만들 수 있습니다. 쓰시는 양식을 알려 주시면 24시간 안에 가능 여부와 비용을 답장드려요. 진단은 무료입니다.</p>
+  <a class="cta" href="https://docs.google.com/forms/d/e/1FAIpQLScbTq-LpXFemzjN1Da3-dcDmLcslCSg85i9yWgTDTMX1wAHcA/viewform">무료 진단 신청</a>
+</div>
+
+<footer>(주)메이크세렌디 · 대표 박상현 · 사업자등록번호 602-81-70446 · <a href="../">AI 업무 자동화</a></footer>
+</div>
+</body>
+</html>
