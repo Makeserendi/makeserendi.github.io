@@ -1,0 +1,189 @@
+/* 채택 DS — "회사 장부" (후보 Y 기반 + P·Q 차용)
+   이 파일이 유일한 값의 원천이다. CSS 변수만 둔다. 화면 CSS는 var(--…)만 쓴다.
+
+   :root                    외주 CS(PC) · 본사 관리자(PC) 크기
+   [data-scale="floor"]     현장 태블릿. 같은 이름이 현장 크기로 바뀐다 (글자 18+, 터치 72+)
+   [data-surface="dark"]    어두운·빨강·남색 면. 포커스 고리를 흰색으로 바꾼다
+   prefers-reduced-motion   맥박·회전을 멈춘다 (색·모양·낱말은 그대로) */
+:root {
+  /* ── 색: 바탕 · 면 ───────────────────────── */
+  --color-bg: #F3F2EE;               /* 종이빛 바탕 */
+  --color-surface: #FFFFFF;          /* 카드 · 입력 · 표 */
+  --color-surface-sunken: #E9E7E1;   /* 칸 구분 · 붙여넣기 칸 · 정리됨 */
+  --color-surface-inverse: #181C21;  /* 토스트 · 폐기 화면 · 뷰어 막대 */
+  --color-overlay: rgba(17, 22, 28, 0.92); /* 사진 확대 뒤 막 */
+
+  /* ── 색: 글자 3단계 ──────────────────────── */
+  --color-text-1: #181C21;   /* 본문 · 숫자 */
+  --color-text-2: #454B54;   /* 설명 · 라벨 */
+  --color-text-3: #5A606A;   /* 기록 줄(시각 · 기기). 오목 면 위에서도 5.1:1 */
+  --color-text-inverse: #FFFFFF;
+
+  /* ── 색: 경계 ────────────────────────────── */
+  --color-border: #D4D1C8;          /* 칸 나누는 선 (장식) */
+  --color-border-strong: #8B877D;   /* 입력 · 버튼 테두리, 면 위 3:1 이상 */
+
+  /* ── 색: 주색 (파랑 하나. 본문 먹색과 다른 색) ── */
+  --color-primary: #2457A0;         /* 흰 글자 7.1:1 */
+  --color-primary-hover: #1B4580;
+  --color-primary-soft: #E3EBF6;
+  --color-on-primary: #FFFFFF;
+
+  /* ── 색: 포커스 (주색과 같은 파랑 + 어두운 면용 흰색) ── */
+  --color-focus: var(--color-primary);
+  --color-focus-inverse: #FFFFFF;
+  --focus-ring: var(--color-focus);  /* 지금 면에서 쓸 고리 색. data-surface="dark"가 바꾼다 */
+
+  /* ── 색: 의미 (fg = 글자, fill = 채움, soft = 옅은 면, edge = 테두리) ── */
+  --color-danger-fg: #B3261E;
+  --color-danger-fill: #B3261E;
+  --color-danger-soft: #FBE9E7;
+  --color-on-danger: #FFFFFF;
+  --color-warning-fg: #8A4B00;
+  --color-warning-fill: #F2B23A;    /* 위 글자는 text-1 (9.1:1) */
+  --color-warning-edge: #A86A00;    /* 면 위 3:1 이상 */
+  --color-warning-soft: #FDF1DA;
+  --color-on-warning: #181C21;
+  --color-success-fg: #1C6B3F;
+  --color-success-soft: #E2F1E7;
+  --color-corrected-fg: #5B3F8F;
+  --color-corrected-soft: #EEE8F6;
+
+  /* ── 색: 요청 상태 (글자 / 면) — 칩은 색 + 모양 + 낱말 ── */
+  --status-pending-fg: var(--color-warning-fg);     --status-pending-bg: var(--color-warning-soft);    /* 대기 · 빈 원 */
+  --status-ack-fg: var(--color-primary);            --status-ack-bg: var(--color-primary-soft);        /* 확인 · 원 */
+  --status-done-fg: var(--color-success-fg);        --status-done-bg: var(--color-success-soft);       /* 회신 · 네모 */
+  --status-corrected-fg: var(--color-corrected-fg); --status-corrected-bg: var(--color-corrected-soft);/* 정정됨 · 마름모 */
+  --status-delayed-fg: var(--color-danger-fg);      --status-delayed-bg: var(--color-danger-soft);     /* 지연 · 삼각 */
+  --status-purged-fg: var(--color-text-2);          --status-purged-bg: var(--color-surface-sunken);   /* 정리됨 · 밑줄 */
+  --status-revoked-fg: var(--color-text-inverse);   --status-revoked-bg: var(--color-surface-inverse); /* 폐기됨 · 없음 */
+
+  /* ── 색: 현장 경보 4단계 (띠 · 글자 · 화면 테두리 · 띠 안 확인 버튼) ── */
+  --alert-0-bg: var(--color-surface);       --alert-0-fg: var(--color-text-1);     --alert-0-edge: transparent;
+  --alert-1-bg: var(--color-warning-fill);  --alert-1-fg: var(--color-on-warning); --alert-1-edge: var(--color-warning-edge);
+  --alert-1-action-bg: var(--color-text-1); --alert-1-action-fg: var(--color-text-inverse);
+  --alert-2-bg: var(--color-danger-fill);   --alert-2-fg: var(--color-on-danger);  --alert-2-edge: var(--color-danger-fill);
+  --alert-2-action-bg: var(--color-surface); --alert-2-action-fg: var(--color-text-1);
+  --alert-ack-bg: var(--color-primary);     --alert-ack-fg: var(--color-on-primary); --alert-ack-edge: transparent;
+  --alert-stripe-a: var(--color-warning-fill); /* 확인 전 줄무늬: 노랑 */
+  --alert-stripe-b: var(--color-text-1);       /* 확인 전 줄무늬: 검정 (9.1:1) */
+  --alert-stripe-w: 12px;                       /* 줄 한 칸 너비 */
+  --alert-stripe-period: 24px;                  /* 노랑 + 검정 한 벌 */
+
+  /* ── 글꼴 ───────────────────────────────── */
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --text-xs: 13px;   /* 기록 줄 · 표 보조 */
+  --text-sm: 15px;   /* PC 본문 · 입력 */
+  --text-md: 18px;   /* 소제목 */
+  --text-lg: 24px;   /* 화면 제목 */
+  --text-xl: 32px;   /* 경보 문구 */
+  --text-2xl: 48px;  /* 멀리서 읽는 숫자 (경과 시간 · 건수) */
+  --leading-tight: 1.25;
+  --leading-body: 1.55;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+
+  /* ── 간격 8단계 ─────────────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* ── 선 ─────────────────────────────────── */
+  --line: 1px;
+  --line-strong: 2px;
+  --line-heavy: 4px;   /* 선택된 결과 버튼 · 확인 전 카드 */
+  --line-alert: 8px;   /* 경보 화면 테두리 */
+  --focus-width: 3px;
+  --focus-offset: 2px;
+
+  /* ── 모서리 · 그림자 ─────────────────────── */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --shadow-1: 0 1px 2px rgba(24, 28, 33, 0.08), 0 0 0 1px rgba(24, 28, 33, 0.04);
+  --shadow-2: 0 8px 24px rgba(24, 28, 33, 0.16), 0 2px 6px rgba(24, 28, 33, 0.08);
+
+  /* ── 크기: 터치 · 아이콘 · 사진 ──────────── */
+  --touch-min: 44px;    /* 누를 수 있는 모든 것의 최소 */
+  --touch-major: 56px;  /* 결과 버튼 · 확인 버튼 */
+  --touch-glove: 72px;  /* 어디서나 72 고정: 확대 뷰어 버튼 */
+  --icon-sm: 16px;
+  --icon-md: 24px;
+  --icon-lg: 48px;
+  --mark: 8px;          /* 칩 안 모양 표식 */
+  --thumb: 64px;        /* 사진 썸네일 */
+
+  /* ── 배치 ───────────────────────────────── */
+  --layout-max: 1200px;
+  --layout-form: 640px;
+  --layout-toast: 448px;
+  --layout-table-min: 832px;  /* 넓은 표는 이 폭 아래에서 칸 안 가로 스크롤 */
+  --layout-label: 160px;      /* 이름 · 시각 칸 */
+  --layout-tablet-w: 1024px;  /* 현장 태블릿 견본 화면 */
+  --layout-tablet-h: 768px;
+
+  /* ── 움직임 (시간 2 · 이징 2 · 반복) ─────── */
+  --dur-fast: 120ms;    /* 누름 · 호버 · 상태 바뀜 */
+  --dur-pulse: 900ms;   /* 경보 맥박 반 주기. alternate라 0.56Hz */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-pulse: cubic-bezier(0.4, 0, 0.6, 1);
+  --motion-repeat: infinite; /* 맥박 · 줄무늬 · 회전 반복 횟수 */
+}
+
+/* 현장 태블릿: 같은 이름, 현장 크기. 색은 그대로. */
+[data-scale="floor"] {
+  --text-xs: 18px;
+  --text-sm: 20px;
+  --text-md: 24px;
+  --text-lg: 32px;
+  --text-xl: 40px;
+  --text-2xl: 64px;
+
+  --space-1: 8px;
+  --space-2: 12px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
+  --space-8: 96px;
+
+  --line-strong: 3px;
+  --line-heavy: 6px;
+  --focus-width: 4px;
+  --focus-offset: 3px;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --touch-min: 72px;    /* 장갑 낀 손 */
+  --touch-major: 96px;  /* 결과 버튼 · 확인 버튼 */
+  --icon-sm: 24px;
+  --icon-md: 32px;
+  --icon-lg: 64px;
+  --mark: 12px;
+  --thumb: 96px;
+  --alert-stripe-w: 16px;
+  --alert-stripe-period: 32px;
+}
+
+/* 어두운 면(먹색 · 빨강 · 남색 · 확대 막) 위: 흰 고리 */
+[data-surface="dark"] {
+  --focus-ring: var(--color-focus-inverse);
+}
+
+/* 움직임 줄이기: 반복을 0회로, 전환 시간을 0으로. 상태는 색 · 모양 · 낱말로 그대로 보인다 */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --motion-repeat: 0;
+  }
+}

@@ -1,300 +1,261 @@
-/* 본사 관리자 화면 — 전체 이력·CSV, 지연 경고, 계정·기기 주소, 개인정보 정리 */
+/* 본사 관리자 (#/admin): 검색이 먼저. 검색창 → 결과 수 · 칩 → 이력표(= CSV) → 접속 관리(발급 · 폐기) */
 (function () {
-  const { esc, fmtDate, fmtTime, fmtDur, device, account, resultOf, statusOf, photoStrip } = UI;
-  const { TYPES, DAY } = DATA;
-  const SKEY = 'csfr.session.admin';
+  'use strict';
+  var App = (window.App = window.App || {});
+  var S = App.store, F = App.fmt, U = App.ui, esc = F.esc;
 
-  let root = null, tab = 'history', q = { type: '', status: '', text: '' }, detail = null, knownLate = null;
+  var root, query = '', chips = {}, issued = { cs: null, dev: null }, confirmFor = null, msg = null, copiedKey = null;
 
-  function mount(el, sub) {
+  var CHIPS = [
+    { key: 'defect', label: '불량 판정', test: function (r) { return r.type === 'defect'; }, group: 'type' },
+    { key: 'delivery', label: '배송 확인', test: function (r) { return r.type === 'delivery'; }, group: 'type' },
+    { key: 'open', label: '대기·확인', test: function (r) { return r.status !== 'done' && !S.isOverdue(r); }, group: 'state' },
+    { key: 'delayed', label: '지연', test: function (r) { return S.isOverdue(r); }, group: 'state' },
+    { key: 'corrected', label: '정정됨', test: function (r) { return S.stateOf(r) === 'corrected'; }, group: 'state' },
+    { key: 'purged', label: '정리됨', test: function (r) { return !!r.purgedAt; }, group: 'state' }
+  ];
+  function typeName(r) { return r.type === 'defect' ? '불량 판정' : '배송 확인'; }
+  function detail(r) { return r.type === 'defect' ? r.symptom : (r.cust && r.cust.inquiry) || ''; }
+  function longNum(v) { return /^\d{11,}$/.test(v) ? '="' + v + '"' : v; } // 엑셀이 지수로 바꾸지 않게
+
+  // 표 열 = CSV 열 (같은 순서). 1280에서도 가로 스크롤이 없게 짝이 되는 값은 한 칸 두 줄로 합친다
+  function overChip(r) { return '<span class="chip delayed">지연 · <span data-el="' + esc(r.id) + '">' + F.mss(S.elapsed(r)) + '</span> 경과</span>'; }
+  function csRevoked(s, r) { var a = S.csAccount(s, r.csId); return !!(a && a.revokedAt); }
+  var COLS = [
+    { h: '번호 · 유형', csv: function (r) { return r.no + ' · ' + typeName(r); }, td: function (r) { return '<b>' + esc(r.no) + '</b><span class="muted">' + esc(typeName(r)) + '</span>'; } },
+    { h: '상태', csv: function (r) { return S.STATE_LABEL[S.stateOf(r)] + (S.isOverdue(r) ? ' (기준 ' + F.mss(S.LIMIT_MS) + ' 넘김 · ' + F.mss(S.elapsed(r)) + ' 경과)' : '') + (r.purgedAt ? ' (정리됨)' : ''); }, td: function (r) { var st = S.stateOf(r); return '<span class="cell-chips">' + (st === 'delayed' ? overChip(r) : U.chip(st)) + (r.purgedAt ? purged() : '') + '</span>'; } },
+    { h: '내용', csv: function (r) { var d = detail(r); return r.title + (d ? ' / ' + d : ''); }, td: function (r) { var d = detail(r); return '<span class="cell-title">' + esc(r.title) + '</span>' + (d ? '<span class="muted clamp">' + esc(d) + '</span>' : ''); } },
+    { h: '결과', csv: function (r) { return r.result ? r.result.label + (r.result.memo ? ' (메모: ' + r.result.memo + ')' : '') : ''; }, td: function (r) { return r.result ? esc(r.result.label) + (r.result.memo ? '<span class="muted">메모: ' + esc(r.result.memo) + '</span>' : '') : none(); } },
+    { h: '상담원 · 현장 기기', csv: function (r, s) { return r.agent + ' (' + r.csId + ') · ' + S.deviceName(s, r.device); }, td: function (r, s) { return esc(r.agent) + ' <span class="sub">' + esc(r.csId) + (csRevoked(s, r) ? ' · 폐기된 ID' : '') + '</span><span class="muted">' + esc(S.deviceName(s, r.device)) + '</span>'; } },
+    { h: '등록 · 처리 시각', csv: function (r) { return F.ymdhm(r.createdAt) + ' · ' + (r.result ? F.ymdhm(r.result.at) + (r.corrections.length ? ' (정정)' : '') : r.ackAt ? '확인 ' + F.ymdhm(r.ackAt) : '처리 전'); }, td: function (r) { return '<span class="mono">' + F.ymdhm(r.createdAt) + '</span>' + (r.result ? '<span class="muted mono">→ ' + F.ymdhm(r.result.at) + (r.corrections.length ? ' · 정정 ' + r.corrections.length + '번' : '') + '</span>' : r.ackAt ? '<span class="muted mono">확인 ' + F.hms(r.ackAt) + '</span>' : '<span class="muted">처리 전</span>'); } },
+    { h: '고객 성함 · 연락처', csv: function (r) { if (r.purgedAt) return '정리됨'; var c = r.cust || {}; return [c.name, c.phone].filter(Boolean).join(' · '); }, td: function (r) { if (r.purgedAt) return purged(); var c = r.cust || {}; return c.name || c.phone ? esc(c.name || '') + (c.phone ? '<span class="muted mono">' + esc(c.phone) + '</span>' : '') : none(); } },
+    { h: '주문번호 · 운송장번호', csv: function (r) { var c = r.cust || {}; return [longNum(c.orderNo || ''), longNum(c.trackingNo || '')].filter(Boolean).join(' · '); }, td: function (r) { var c = r.cust || {}; return c.orderNo || c.trackingNo ? (c.orderNo ? '<span class="mono">' + esc(c.orderNo) + '</span>' : none()) + (c.trackingNo ? '<span class="muted mono">' + esc(c.trackingNo) + '</span>' : '<span class="muted">운송장 없음</span>') : none(); } }
+  ];
+  function none() { return '<span class="none">없음</span>'; }
+  function purged() { return '<span class="chip purged" data-testid="purged-badge">정리됨</span>'; }
+
+  function mount(el) {
     root = el;
-    if (sub) tab = sub;
-    detail = null;
-    knownLate = lateIds();
-    render();
-    return () => {};
+    document.documentElement.removeAttribute('data-scale');
+    root.innerHTML = '<div class="ad-app">' + U.band() +
+      '<header class="appbar ad-bar"><span class="logo" aria-hidden="true"></span><b>문의 전달</b><span class="bar-role">본사 관리자</span>' +
+      '<nav aria-label="본사"><button type="button" class="navlink" data-act="goto" data-to="ad-history" aria-current="true">전체 이력</button><button type="button" class="navlink" data-act="goto" data-to="ad-access">접속 관리</button></nav>' +
+      '<span class="who">관리자 ID admin · 본사</span></header>' +
+      '<main class="ad-main">' +
+      '<div id="ad-alert"></div>' +
+      '<section class="ad-search" id="ad-history" aria-labelledby="ad-h1"><h1 id="ad-h1" class="visually-hidden">전체 이력</h1>' +
+      '<div class="search-row"><div class="search-box"><svg class="ic-md" aria-hidden="true"><use href="#i-search"/></svg>' +
+      '<input type="search" class="input input-search" data-testid="admin-search" data-key="q" aria-label="이력 검색" placeholder="상담원 · 고객 성함 · 주문번호 · 운송장번호 · 요청 번호로 검색"></div>' +
+      '<button type="button" class="btn btn-secondary" data-testid="admin-csv" data-act="csv"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>CSV 내려받기</button></div>' +
+      '<div class="chip-row" id="ad-chips"></div></section>' +
+      '<div id="ad-table"></div>' +
+      '<div class="ad-foot" id="ad-foot"><p class="hint" id="ad-keep"></p><div class="demo-row"><span class="tag">데모</span><button type="button" class="btn btn-secondary" data-testid="admin-time-warp" data-act="warp30"><svg class="ic" aria-hidden="true"><use href="#i-fwd"/></svg>30일 뒤로 앞당기기</button><span class="hint">완료된 건을 30일 지난 것으로 보고 고객 성함·연락처를 지웁니다</span></div><p id="ad-msg" class="ad-msg" role="status"></p></div>' +
+      '<section class="ad-access" id="ad-access" aria-labelledby="ad-h2"><h2 id="ad-h2" class="ad-h">접속 관리 <small>업체가 바뀌면 옛 ID를 폐기하고 새 ID를 발급합니다. 이력은 옛 이름 그대로 남습니다.</small></h2>' +
+      '<div class="access"><div class="panel"><h3>외주 CS ID</h3><div id="ad-cs"></div>' +
+      '<form class="issue" data-form="cs"><div class="field"><label for="ad-vendor">새 업체 이름</label><input id="ad-vendor" class="input" data-key="vendor" autocomplete="off" placeholder="예: B 업체"></div><button type="submit" class="btn btn-secondary" data-testid="admin-issue-cs"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>새 CS ID 발급</button></form><div id="ad-cs-issued"></div></div>' +
+      '<div class="panel"><h3>현장 기기 주소</h3><div id="ad-dev"></div>' +
+      '<form class="issue" data-form="dev"><div class="field"><label for="ad-devname">새 기기 이름</label><input id="ad-devname" class="input" data-key="devname" autocomplete="off" placeholder="예: 현장 2번 라인"></div><button type="submit" class="btn btn-secondary" data-testid="admin-issue-device"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>새 기기 주소 발급</button></form><div id="ad-dev-issued"></div></div></div></section>' +
+      '</main><div id="ad-dialog"></div></div>';
+    root.addEventListener('click', onClick);
+    root.addEventListener('input', function (e) { if (e.target.getAttribute('data-testid') === 'admin-search') { query = e.target.value; renderTable(S.get()); renderChips(S.get()); } });
+    root.addEventListener('submit', onSubmit);
+    root.addEventListener('keydown', function (e) { if (e.key === 'Escape' && confirmFor) { closeConfirm(); } });
+    S.subscribe(update);
+    U.onTick(tick);
+    update(S.get());
   }
 
-  function lateIds() { return new Set(Store.get().requests.filter((r) => r.escalatedAt).map((r) => r.id)); }
-
-  function render() {
-    if (!sessionStorage.getItem(SKEY)) { renderLogin(); return; }
-    root.innerHTML = '<div class="wrap wide">' +
-      '<header class="page-head"><div><div class="eyebrow">본사 관리자 화면</div><h1>요청 관리</h1></div>' +
-      '<div class="who"><span class="small sub">관리자 ID <b class="mono">hq_admin</b></span><button class="btn sm" data-act="ad-logout">로그아웃</button></div></header>' +
-      '<div id="ad-kpi"></div><nav class="tabs" id="ad-tabs"></nav><div id="ad-body"></div></div><div id="ad-modal"></div>';
-    update();
-  }
-
-  function renderLogin() {
-    root.innerHTML = '<div class="wrap narrow"><form class="card login" id="ad-login">' +
-      '<div class="eyebrow">본사 관리자 화면</div><h1>관리자 로그인</h1>' +
-      '<label class="f"><span>관리자 ID</span><input class="i" name="uid" value="hq_admin"></label>' +
-      '<label class="f"><span>비밀번호</span><input class="i" type="password" name="pw" value="demo1234"></label>' +
-      '<button class="btn pri block">로그인</button><p class="small muted">시제품이라 비밀번호는 확인하지 않아요.</p></form></div>';
-    root.querySelector('#ad-login').onsubmit = (e) => { e.preventDefault(); sessionStorage.setItem(SKEY, '1'); render(); };
-  }
-
-  function update() {
-    if (!sessionStorage.getItem(SKEY)) return;
-    if (!root.querySelector('#ad-body')) { render(); return; }
-    const s = Store.get(), now = Store.now();
-    // 새 지연 경고 알림
-    const late = lateIds();
-    const fresh = [...late].filter((id) => !knownLate.has(id));
-    knownLate = late;
-    if (fresh.length) { UI.toast('지연 경고 · ' + fresh.join(', ') + ' 기준 시간 안에 회신이 없어요', 'bad'); Sound.chime(); }
-
-    const today = s.requests.filter((r) => fmtDate(r.createdAt) === fmtDate(now));
-    const waiting = s.requests.filter((r) => r.status === 'waiting');
-    const wk = s.requests.filter((r) => r.status === 'done' && now - r.createdAt < 7 * DAY);
-    const avg = wk.length ? wk.reduce((a, r) => a + (r.completedAt - r.createdAt), 0) / wk.length : 0;
-    const unseenLate = s.requests.filter((r) => r.escalatedAt && !r.adminSeen);
-    root.querySelector('#ad-kpi').innerHTML = '<div class="kpis">' +
-      kpi('오늘 들어온 요청', today.length + '건') +
-      kpi('회신 기다리는 중', waiting.length + '건', waiting.some((r) => r.escalatedAt) ? 'bad' : '') +
-      kpi('최근 7일 평균 회신', wk.length ? fmtDur(avg) : '-') +
-      kpi('확인 안 한 지연 경고', unseenLate.length + '건', unseenLate.length ? 'bad' : '') + '</div>';
-
-    root.querySelector('#ad-tabs').innerHTML = [['history', '전체 이력'], ['late', '지연 경고' + (unseenLate.length ? ' <b class="dot">' + unseenLate.length + '</b>' : '')], ['accounts', 'CS ID · 기기 주소'], ['privacy', '개인정보 정리']]
-      .map(([k, l]) => '<a class="tab ' + (tab === k ? 'on' : '') + '" href="#/admin/' + k + '">' + l + '</a>').join('');
-
-    const body = { history: history, late: lateTab, accounts: accounts, privacy: privacy }[tab] || history;
-    UI.patch(root.querySelector('#ad-body'), body());
-    renderModal();
-  }
-
-  function kpi(l, v, tone) { return '<div class="kpi ' + (tone || '') + '"><span>' + l + '</span><b>' + v + '</b></div>'; }
-
-  /* ===== 전체 이력 ===== */
-  function filtered() {
-    const t = q.text.trim().toLowerCase();
-    return Store.get().requests.filter((r) => {
-      if (q.type && r.type !== q.type) return false;
-      if (q.status) {
-        const k = statusOf(r).key;
-        if (q.status === 'wait' && r.status !== 'waiting') return false;
-        if (q.status === 'done' && r.status !== 'done') return false;
-        if (q.status === 'late' && !r.escalatedAt) return false;
-        if (q.status === 'fixed' && k !== 'fixed') return false;
-        if (q.status === 'purged' && !r.purgedAt) return false;
-      }
-      if (t) {
-        const hay = [r.id, r.author, r.title, r.symptom, r.orderNo, r.waybill, r.question, r.customer && r.customer.name, r.customer && r.customer.phone, device(r.deviceId).name].join(' ').toLowerCase();
-        if (!hay.includes(t)) return false;
-      }
-      return true;
+  function rows(s) {
+    var q = query.trim().toLowerCase();
+    var active = CHIPS.filter(function (c) { return chips[c.key]; });
+    var groups = {};
+    active.forEach(function (c) { (groups[c.group] = groups[c.group] || []).push(c); });
+    return s.requests.slice().sort(function (a, b) { return b.createdAt - a.createdAt; }).filter(function (r) {
+      for (var g in groups) if (!groups[g].some(function (c) { return c.test(r); })) return false;
+      if (!q) return true;
+      var c = r.cust || {};
+      var hay = [r.no, r.title, detail(r), r.agent, r.csId, S.deviceName(s, r.device), r.result && r.result.label, r.result && r.result.memo,
+        r.purgedAt ? '' : c.name, r.purgedAt ? '' : c.phone, c.orderNo, c.trackingNo].join(' ').toLowerCase();
+      return q.split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0 || hay.replace(/[-\s]/g, '').indexOf(w.replace(/-/g, '')) >= 0; });
     });
   }
 
-  function history() {
-    const list = filtered();
-    return '<div class="toolbar">' +
-      '<select class="i w-auto" data-k="q-type" data-q="type"><option value="">모든 유형</option><option value="defect">불량 판정</option><option value="shipping">배송 일정 확인</option></select>' +
-      '<select class="i w-auto" data-k="q-status" data-q="status"><option value="">모든 상태</option><option value="wait">회신 기다리는 중</option><option value="done">회신 완료</option><option value="late">지연 경고 있었음</option><option value="fixed">정정된 건</option><option value="purged">정리됨</option></select>' +
-      '<input class="i grow" data-k="q-text" data-q="text" placeholder="접수번호·상담원·주문번호·고객 성함 검색">' +
-      '<button class="btn pri" data-act="ad-csv">CSV 내려받기 (' + list.length + '건)</button></div>' +
-      '<div class="table-wrap"><table class="tbl"><thead><tr><th>접수번호</th><th>유형</th><th>접수 일시</th><th>상담원</th><th>받은 기기</th><th>내용</th><th>고객</th><th>결과</th><th>처리 일시 · 기기</th><th>비고</th></tr></thead><tbody>' +
-      (list.length ? list.map((r) => {
-        const st = statusOf(r);
-        const res = r.result ? resultOf(r.type, r.result.code) : null;
-        const notes = [];
-        if (r.escalatedAt) notes.push('<span class="badge bad">지연</span>');
-        if (r.corrections.length) notes.push('<span class="badge pri">정정 ' + r.corrections.length + '</span>');
-        if (r.purgedAt) notes.push('<span class="badge">정리됨</span>');
-        return '<tr data-act="ad-open" data-id="' + r.id + '" tabindex="0"><td class="mono">' + esc(r.id) + '</td><td>' + TYPES[r.type].label + '</td><td class="nw">' + fmtTime(r.createdAt) + '</td>' +
-          '<td class="nw">' + esc(r.author) + '<div class="small muted">' + esc(account(r.csAccountId).loginId) + '</div></td><td>' + esc(device(r.deviceId).name) + '</td>' +
-          '<td class="clip">' + esc(r.type === 'defect' ? r.title : r.question) + '</td>' +
-          '<td class="nw">' + (r.type === 'shipping' ? (r.customer ? esc(r.customer.name) + '<div class="small muted">' + esc(r.customer.phone) + '</div>' : '<span class="badge">정리됨</span>') : '<span class="muted">-</span>') + '</td>' +
-          '<td>' + (res ? '<span class="badge ' + res.tone + '">' + esc(res.label) + '</span>' : '<span class="pill ' + st.tone + '">' + st.label + '</span>') + '</td>' +
-          '<td class="nw">' + (r.result ? fmtTime(r.result.at) + '<div class="small muted">' + esc(device(r.result.deviceId).name) + '</div>' : '-') + '</td>' +
-          '<td class="nw">' + notes.join(' ') + '</td></tr>';
-      }).join('') : '<tr><td colspan="10" class="empty">조건에 맞는 요청이 없어요.</td></tr>') +
-      '</tbody></table></div><p class="small muted">줄을 누르면 사진, 처리 기록(일시·기기)을 모두 볼 수 있어요. 처리 일시와 기기는 현장에서 버튼을 누를 때 자동으로 남습니다.</p>';
+  function update(s) {
+    renderAlert(s); renderChips(s); renderTable(s); renderAccess(s); renderKeep(s);
+  }
+  function renderAlert(s) {
+    var late = s.requests.filter(S.isOverdue).sort(function (a, b) { return a.deadlineAt - b.deadlineAt; });
+    var box = root.querySelector('#ad-alert');
+    if (!late.length) { box.innerHTML = ''; return; }
+    var r = late[0];
+    U.render(box, '<div class="banner danger ad-delay" data-testid="admin-delay-alert" role="alert"><svg class="ic-md" aria-hidden="true"><use href="#i-tri"/></svg>' +
+      '<div><b>지연 경고 ' + late.length + '건 · ' + esc(r.no) + ' ' + esc(S.deviceName(s, r.device)) + ' · 기준 ' + F.mss(S.LIMIT_MS) + ' 넘김 · <span data-el="' + esc(r.id) + '">' + F.mss(S.elapsed(r)) + '</span> 경과</b>' +
+      '<span>현장에 다시 알림 보냄 ' + F.hms(r.overdueAt) + ' · ' + (r.status === 'ack' ? '현장이 확인은 했지만 아직 회신 전' : '현장이 아직 확인 전') + ' · 회신이 오면 이 줄은 사라집니다</span></div>' +
+      '<button type="button" class="btn btn-danger" data-act="onlyLate" data-key="onlyLate">' + (chips.delayed ? '모든 건 보기' : '지연 건만 보기') + '</button></div>');
+  }
+  function renderChips(s) {
+    var list = rows(s), total = s.requests.length;
+    var q = query.trim();
+    var h = '<span class="count" aria-live="polite"><b>' + list.length + '</b>건' + (list.length !== total ? ' <span class="of">/ 전체 ' + total + '건</span>' : '') + '</span>' +
+      (q ? '<button type="button" class="fchip is-on" data-act="clearq" data-key="clearq" aria-label="검색어 ' + esc(q) + ' 지우기">“' + esc(q) + '”<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>' : '') +
+      CHIPS.map(function (c) {
+        return '<button type="button" class="fchip' + (chips[c.key] ? ' is-on' : '') + '" data-act="chip" data-chip="' + c.key + '" data-key="chip-' + c.key + '" aria-pressed="' + !!chips[c.key] + '">' + esc(c.label) +
+          (chips[c.key] ? '<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>' : '') + '</button>';
+      }).join('');
+    U.render(root.querySelector('#ad-chips'), h);
+  }
+  function renderTable(s) {
+    var list = rows(s), box = root.querySelector('#ad-table');
+    var head = '<thead><tr>' + COLS.map(function (c) { return '<th scope="col">' + c.h + '</th>'; }).join('') + '</tr></thead>';
+    var body;
+    if (!s.requests.length) body = '<tr><td colspan="' + COLS.length + '"><div class="table-empty"><b>아직 이력이 없습니다</b><span>외주 CS가 요청을 보내면 여기에 쌓입니다.</span></div></td></tr>';
+    else if (!list.length) body = '<tr><td colspan="' + COLS.length + '"><div class="table-empty"><b>검색 조건에 맞는 이력이 없습니다</b><span>검색어를 지우거나 켜 둔 칩을 끄세요.</span><button type="button" class="btn btn-secondary" data-act="reset">조건 모두 지우기</button></div></td></tr>';
+    else body = list.map(function (r) {
+      return '<tr data-testid="admin-row" class="' + (S.isOverdue(r) ? 'is-delayed' : '') + (r.purgedAt ? ' is-purged' : '') + '">' + COLS.map(function (c) { return '<td data-label="' + esc(c.h) + '">' + c.td(r, s) + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    U.render(box, '<div class="table-wrap"><table class="ledger-table ad-table">' + head + '<tbody>' + body + '</tbody></table></div>');
+  }
+  function renderKeep(s) {
+    var last = s.exports[s.exports.length - 1];
+    root.querySelector('#ad-keep').textContent = '보관: 완료 30일 뒤 고객 성함·연락처를 지우고 「정리됨」으로 남깁니다. CSV는 지금 표에 보이는 열·건만 담기고, 내려받은 기록도 남습니다' +
+      (last ? ' (마지막 ' + F.when(last.at) + ' · ' + last.rows + '건)' : '') + '.';
+  }
+  function accRow(main, sub, right, revoked) {
+    return '<div class="acc-row' + (revoked ? ' is-revoked' : '') + '"><div class="acc-main">' + main + '<span class="acc-sub">' + sub + '</span></div>' + right + '</div>';
+  }
+  function renderAccess(s) {
+    U.render(root.querySelector('#ad-cs'), s.csIds.slice().sort(function (a, b) { return (a.revokedAt ? 1 : 0) - (b.revokedAt ? 1 : 0) || b.issuedAt - a.issuedAt; }).map(function (a) {
+      var sub = esc(a.vendor) + ' · 발급 ' + F.ymd(a.issuedAt) + ' · 마지막 사용 ' + (a.lastUsedAt ? F.when(a.lastUsedAt) : '없음');
+      var right = a.revokedAt ? '<span class="revoked-note"><span class="chip revoked">폐기됨 ' + F.when(a.revokedAt) + '</span><span class="hint">되돌릴 수 없음</span></span>' :
+        '<button type="button" class="btn btn-danger" data-testid="admin-revoke" data-cs="' + esc(a.id) + '" data-act="revoke" data-key="rv-' + esc(a.id) + '" aria-label="' + esc(a.id) + ' (' + esc(a.vendor) + ') 폐기">폐기</button>';
+      return accRow('<b>' + esc(a.id) + '</b>', sub, right, a.revokedAt);
+    }).join(''));
+    U.render(root.querySelector('#ad-dev'), s.devices.slice().sort(function (a, b) { return (a.revokedAt ? 1 : 0) - (b.revokedAt ? 1 : 0); }).map(function (d) {
+      var href = '#/factory/' + d.token;
+      var sub = '<a href="' + esc(href) + '" target="_blank" rel="noopener" class="mono">' + esc(href) + '</a> · 발급 ' + F.ymd(d.issuedAt) + ' · 마지막 사용 ' + (d.lastSeenAt ? F.when(d.lastSeenAt) : '없음');
+      var right = d.revokedAt ? '<span class="revoked-note"><span class="chip revoked">폐기됨 ' + F.when(d.revokedAt) + '</span><span class="hint">되돌릴 수 없음</span></span>' :
+        '<button type="button" class="btn btn-danger" data-testid="admin-revoke" data-device="' + esc(d.token) + '" data-act="revoke" data-key="rv-' + esc(d.token) + '" aria-label="' + esc(d.name) + ' 주소 폐기">폐기</button>';
+      return accRow('<b>' + esc(d.name) + '</b>', sub, right, d.revokedAt);
+    }).join(''));
+    issuedHtml('cs'); issuedHtml('dev');
+  }
+  function issuedHtml(kind) {
+    var box = root.querySelector(kind === 'cs' ? '#ad-cs-issued' : '#ad-dev-issued'), v = issued[kind];
+    if (!v) { box.innerHTML = ''; return; }
+    var text = kind === 'cs' ? v : location.href.split('#')[0] + '#/factory/' + v;
+    U.render(box, '<p class="issued" role="status"><svg class="ic" aria-hidden="true"><use href="#i-ok"/></svg><span>발급했습니다 <code>' + esc(kind === 'cs' ? v : '#/factory/' + v) + '</code></span>' +
+      '<button type="button" class="btn btn-secondary btn-small" data-act="copyIssued" data-kind="' + kind + '" data-text="' + esc(text) + '" data-key="cp-' + kind + '"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>' + (copiedKey === kind ? '복사됨' : '복사') + '</button></p>');
   }
 
-  function csv() {
-    const full = (t) => fmtDate(t) + ' ' + UI.fmtClock(t);
-    const head = ['접수번호', '유형', '접수 일시', '상담원', 'CS ID', '받은 기기', '제목', '증상·문의 내용', '사진 수', '고객 성함', '연락처', '주문번호', '운송장번호', '운송장 등록일', '안내한 배송일', '현장 확인 일시', '결과', '메모', '처리 일시', '처리 기기', '정정 횟수', '지연 경고 일시', '개인정보 정리'];
-    const rows = filtered().map((r) => {
-      const res = r.result ? resultOf(r.type, r.result.code).label : '회신 대기';
-      const c = r.customer;
-      return [r.id, TYPES[r.type].label, full(r.createdAt), r.author, account(r.csAccountId).loginId, device(r.deviceId).name,
-        r.title || '', r.type === 'defect' ? r.symptom : r.question, (r.photos || []).length,
-        r.type === 'shipping' ? (c ? c.name : '정리됨') : '', r.type === 'shipping' ? (c ? c.phone : '정리됨') : '',
-        r.orderNo || '', r.waybill || '', r.waybillDate || '', r.promisedDate || '',
-        r.ack ? full(r.ack.at) : '', res, r.result ? r.result.memo : '', r.result ? full(r.result.at) : '',
-        r.result ? device(r.result.deviceId).name : '', r.corrections.length, r.escalatedAt ? full(r.escalatedAt) : '', r.purgedAt ? '정리됨 ' + fmtDate(r.purgedAt) : ''];
-    });
-    const cell = (v) => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-    const text = '﻿' + [head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
-    a.download = '요청이력_' + fmtDate(Store.now()).replace(/-/g, '') + '.csv';
+  function tick(now) {
+    if (!root) return;
+    var s = S.get();
+    root.querySelectorAll('[data-el]').forEach(function (b) { var r = S.byId(s, b.getAttribute('data-el')); if (r) b.textContent = F.mss(S.elapsed(r, now)); });
+    S.checkDeadlines();
+  }
+
+  function csv(s) {
+    var list = rows(s);
+    var q = function (v) { v = String(v == null ? '' : v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var lines = [COLS.map(function (c) { return q(c.h); }).join(',')].concat(list.map(function (r) { return COLS.map(function (c) { return q(c.csv(r, s)); }).join(','); }));
+    var blob = new Blob(['﻿' + lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    var d = new Date();
+    a.href = URL.createObjectURL(blob);
+    a.download = '문의전달_이력_' + F.ymd(d.getTime()) + (query.trim() ? '_검색' : '') + '.csv';
     document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    UI.toast('CSV를 내려받았어요 · 엑셀에서 바로 열립니다', 'ok');
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    S.update(function (st) { st.exports.push({ at: Date.now(), rows: list.length, q: query.trim() }); });
   }
 
-  /* ===== 요청 상세 ===== */
-  function renderModal() {
-    const el = root.querySelector('#ad-modal');
-    if (!el) return;
-    const r = detail && Store.get().requests.find((x) => x.id === detail);
-    if (!r) { el.innerHTML = ''; return; }
-    const c = r.customer;
-    const kv = (k, v) => '<dt>' + k + '</dt><dd>' + v + '</dd>';
-    el.innerHTML = '<div class="modal-bg" data-act="ad-close"></div><div class="modal" role="dialog" aria-label="요청 상세">' +
-      '<div class="modal-head"><div><span class="mono">' + esc(r.id) + '</span> · ' + TYPES[r.type].label + ' <span class="pill ' + statusOf(r).tone + '">' + statusOf(r).label + '</span></div><button class="btn sm" data-act="ad-close">닫기</button></div>' +
-      '<dl class="kv">' + kv('상담원', esc(r.author) + ' <span class="muted">(' + esc(account(r.csAccountId).loginId) + ' · ' + esc(account(r.csAccountId).vendor) + ')</span>') +
-      kv('받은 기기', esc(device(r.deviceId).name)) +
-      (r.type === 'defect' ? kv('제목', esc(r.title)) + kv('증상', esc(r.symptom)) :
-        kv('고객', c ? esc(c.name) + ' · ' + esc(c.phone) : '<span class="badge">정리됨</span> <span class="small muted">' + fmtDate(r.purgedAt) + ' 삭제</span>') + kv('주문번호', esc(r.orderNo)) +
-        kv('운송장', esc(r.waybill || '없음') + (r.waybillDate ? ' (' + esc(r.waybillDate) + ' 등록)' : '')) + kv('안내한 배송일', esc(r.promisedDate || '-')) + kv('문의 내용', esc(r.question))) +
-      (r.result ? kv('결과', '<b>' + esc(resultOf(r.type, r.result.code).label) + '</b>' + (r.result.memo ? ' · ' + esc(r.result.memo) : '')) : '') +
-      '</dl>' + photoStrip(r.photos, r.id) +
-      '<h3 class="mt">처리 기록</h3><ol class="timeline">' + r.events.map((ev) =>
-        '<li><span class="nw mono small">' + fmtTime(ev.at, true) + '</span><span>' + esc(ev.text) + (ev.deviceId ? ' <span class="muted">· ' + esc(device(ev.deviceId).name) + '</span>' : '') + '</span></li>').join('') + '</ol></div>';
+  function nextCsId(s) {
+    var used = {}; s.csIds.forEach(function (a) { used[a.id] = 1; });
+    for (var i = 0; i < 26; i++) { var id = 'cs-' + 'abcdefghijklmnopqrstuvwxyz'[i] + '-01'; if (!used[id]) return id; }
+    return 'cs-' + Date.now().toString(36);
   }
-
-  /* ===== 지연 경고 ===== */
-  function lateTab() {
-    const s = Store.get(), now = Store.now();
-    const list = s.requests.filter((r) => r.escalatedAt).sort((a, b) => (a.status === 'waiting' ? 0 : 1) - (b.status === 'waiting' ? 0 : 1) || b.escalatedAt - a.escalatedAt);
-    const opts = [[30, '30초 (데모)'], [180, '3분'], [300, '5분'], [600, '10분'], [1800, '30분']];
-    return '<div class="card"><div class="row-between"><div><b>응답 기준 시간</b><div class="small sub">요청을 보낸 뒤 이 시간 안에 회신이 없으면 현장 기기에 경보를 다시 울리고, 이 화면에 지연 경고를 띄웁니다.</div></div>' +
-      '<select class="i w-auto" data-act-change="ad-timeout">' + opts.map(([v, l]) => '<option value="' + v + '"' + (s.settings.timeoutSec === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></div></div>' +
-      (list.length ? list.map((r) => {
-        const open = r.status === 'waiting';
-        return '<article class="late-row ' + (open ? 'open' : '') + '"><div><div><span class="mono">' + esc(r.id) + '</span> · ' + TYPES[r.type].label + ' · ' + esc(UI.summary(r)) + '</div>' +
-          '<div class="small sub">받은 기기 ' + esc(device(r.deviceId).name) + ' · 상담원 ' + esc(r.author) + ' · 경고 ' + fmtTime(r.escalatedAt, true) + '</div>' +
-          '<div class="small">' + (open ? '<b class="t-bad">아직 회신 없음 · 보낸 지 <span data-since="' + r.createdAt + '">' + fmtDur(now - r.createdAt) + '</span></b>' :
-            '경고 뒤 ' + fmtDur(r.completedAt - r.escalatedAt) + ' 만에 회신 · ' + esc(resultOf(r.type, r.result.code).label)) + '</div></div>' +
-          (r.adminSeen ? '<span class="small muted">확인함</span>' : '<button class="btn sm" data-act="ad-seen" data-id="' + r.id + '">확인함</button>') + '</article>';
-      }).join('') : '<div class="empty">지연 경고가 없어요.</div>');
-  }
-
-  /* ===== CS ID · 기기 주소 ===== */
-  function deviceUrl(d) { return location.href.split('#')[0] + '#/d/' + d.token; }
-
-  function accounts() {
-    const s = Store.get();
-    const cnt = (f) => s.requests.filter(f).length;
-    return '<div class="grid2">' +
-      '<section class="card"><h2>외주 CS 공용 ID</h2>' +
-      '<p class="small sub">외주 업체가 바뀌면 새 업체 ID를 발급하고 기존 ID를 폐기하세요. 폐기하는 순간 로그인돼 있던 화면도 막히고, 지난 요청과 이력은 회사 데이터로 그대로 남습니다.</p>' +
-      '<table class="tbl compact"><thead><tr><th>ID</th><th>업체</th><th>상태</th><th>요청</th><th></th></tr></thead><tbody>' +
-      s.csAccounts.map((a) => '<tr><td class="mono">' + esc(a.loginId) + '</td><td>' + esc(a.vendor) + '<div class="small muted">발급 ' + fmtDate(a.createdAt) + (a.revokedAt ? ' · 폐기 ' + fmtDate(a.revokedAt) : '') + '</div></td>' +
-        '<td>' + (a.active ? '<span class="badge ok">사용 중</span>' : '<span class="badge">폐기됨</span>') + '</td><td>' + cnt((r) => r.csAccountId === a.id) + '건</td>' +
-        '<td>' + (a.active ? '<button class="btn sm bad" data-act="ad-revoke-cs" data-id="' + a.id + '">폐기</button>' : '') + '</td></tr>').join('') +
-      '</tbody></table>' +
-      '<form class="inline-form" id="ad-new-cs"><input class="i" data-k="ncs-vendor" name="vendor" placeholder="업체 이름 (예: 외주 CS B사)"><input class="i" data-k="ncs-id" name="loginId" placeholder="새 ID (예: cs_team_b)"><button class="btn pri">ID 발급</button></form>' +
-      '<p class="small muted">발급하면 첫 비밀번호가 화면에 한 번만 보여요(시제품은 생략).</p></section>' +
-
-      '<section class="card"><h2>현장 기기 주소</h2>' +
-      '<p class="small sub">현장 태블릿·PC는 로그인 대신 기기마다 다른 주소로 엽니다. 누가 처리했는지 주소로 자동 구분돼요. 기기를 잃어버리면 그 주소만 폐기하세요.</p>' +
-      s.devices.map((d) => {
-        const last = s.requests.filter((r) => r.result && r.result.deviceId === d.id).sort((a, b) => b.result.at - a.result.at)[0];
-        return '<div class="dev ' + (d.active ? '' : 'off') + '"><div class="dev-l"><b>' + esc(d.name) + '</b> <span class="small muted">' + esc(d.place) + '</span>' +
-          '<div class="mono small url">' + esc(d.active ? '…/#/d/' + d.token : '폐기된 주소') + '</div>' +
-          '<div class="small muted">' + (last ? '마지막 처리 ' + fmtTime(last.result.at) : '처리 기록 없음') + '</div></div>' +
-          (d.active ? '<div class="dev-r"><a class="btn sm" href="#/d/' + esc(d.token) + '" target="_blank" rel="noopener">새 탭에서 열기</a>' +
-            '<button class="btn sm" data-act="ad-copy" data-id="' + d.id + '">주소 복사</button>' +
-            '<button class="btn sm bad" data-act="ad-revoke-dev" data-id="' + d.id + '">폐기</button></div>' : '<span class="badge">폐기됨</span>') + '</div>';
-      }).join('') +
-      '<form class="inline-form" id="ad-new-dev"><input class="i" data-k="ndev-name" name="devname" placeholder="기기 이름 (예: 3공장 검수 태블릿)"><select class="i w-auto" name="place" data-k="ndev-place"><option>제조 현장</option><option>물류처</option></select><button class="btn pri">주소 발급</button></form>' +
-      '</section></div>';
-  }
-
-  /* ===== 개인정보 정리 ===== */
-  function privacy() {
-    const s = Store.get(), now = Store.now();
-    const keep = s.settings.retentionDays * DAY;
-    const ship = s.requests.filter((r) => r.type === 'shipping' && r.status === 'done').sort((a, b) => a.completedAt - b.completedAt);
-    const off = s.clockOffset || 0;
-    return '<div class="card"><div class="row-between"><div><b>완료 ' + s.settings.retentionDays + '일 뒤 고객 성함·연락처 영구 삭제</b>' +
-      '<div class="small sub">회신이 끝나고 30일이 지나면 고객 성함과 연락처를 지우고 「정리됨」으로 표시합니다. 주문번호·결과·처리 기록은 남아서 통계와 이력 조회에는 지장이 없어요.</div>' +
-      '<div class="small mt-s">시제품 시계 <b>' + fmtTime(now) + '</b>' + (off ? ' <span class="badge warn">실제보다 ' + Math.round(off / DAY) + '일 뒤</span>' : '') + '</div></div>' +
-      '<div class="btn-col"><button class="btn pri" data-act="ad-ff">시간 앞당기기(데모) +10일</button>' + (off ? '<button class="link" data-act="ad-ff-reset">시계 되돌리기</button>' : '') + '</div></div></div>' +
-      '<div class="table-wrap"><table class="tbl"><thead><tr><th>접수번호</th><th>회신 완료</th><th>고객 성함</th><th>연락처</th><th>주문번호</th><th>정리</th></tr></thead><tbody>' +
-      ship.map((r) => {
-        const left = r.completedAt + keep - now;
-        return '<tr class="' + (r.purgedAt ? 'purged' : '') + '"><td class="mono">' + esc(r.id) + '</td><td class="nw">' + fmtTime(r.completedAt) + '</td>' +
-          '<td>' + (r.customer ? esc(r.customer.name) : '<span class="badge">정리됨</span>') + '</td><td>' + (r.customer ? esc(r.customer.phone) : '<span class="badge">정리됨</span>') + '</td>' +
-          '<td class="mono">' + esc(r.orderNo) + '</td>' +
-          '<td class="nw">' + (r.purgedAt ? '「정리됨」 ' + fmtDate(r.purgedAt) : left <= 0 ? '곧 정리' : '<span class="' + (left < 7 * DAY ? 't-warn' : 'sub') + '">' + Math.ceil(left / DAY) + '일 뒤 삭제</span>') + '</td></tr>';
-      }).join('') + '</tbody></table></div>' +
-      '<p class="small muted">실서비스에서는 서버가 매일 한 번 지울 대상을 찾아 지우고, 지운 건수를 기록으로 남깁니다. 시제품은 열려 있는 화면이 1초마다 확인해요.</p>';
-  }
-
-  function onClick(e, b) {
-    const act = b.dataset.act;
-    if (act === 'ad-logout') { sessionStorage.removeItem(SKEY); render(); }
-    else if (act === 'ad-csv') csv();
-    else if (act === 'ad-open') { detail = b.dataset.id; renderModal(); }
-    else if (act === 'ad-close') { detail = null; renderModal(); }
-    else if (act === 'ad-seen') Store.write((s) => { const r = s.requests.find((x) => x.id === b.dataset.id); if (r) r.adminSeen = true; }, 'seen-admin');
-    else if (act === 'ad-revoke-cs') {
-      const a = Store.get().csAccounts.find((x) => x.id === b.dataset.id);
-      if (!confirm(a.loginId + ' ID를 폐기할까요? 로그인돼 있는 화면도 바로 막힙니다.')) return true;
-      Store.write((s) => { const x = s.csAccounts.find((y) => y.id === a.id); x.active = false; x.revokedAt = Store.now(); }, 'revoke-cs');
-      UI.toast(a.loginId + ' 폐기 · 열려 있던 CS 화면도 막혔어요', 'ok');
-    } else if (act === 'ad-revoke-dev') {
-      const d = Store.get().devices.find((x) => x.id === b.dataset.id);
-      if (!confirm(d.name + ' 주소를 폐기할까요? 그 기기에 열린 화면이 바로 막힙니다.')) return true;
-      Store.write((s) => { const x = s.devices.find((y) => y.id === d.id); x.active = false; x.revokedAt = Store.now(); }, 'revoke-dev');
-      UI.toast(d.name + ' 주소를 폐기했어요', 'ok');
-    } else if (act === 'ad-copy') {
-      const d = Store.get().devices.find((x) => x.id === b.dataset.id);
-      const url = deviceUrl(d);
-      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => UI.toast('주소를 복사했어요'), () => prompt('주소를 복사하세요', url));
-    } else if (act === 'ad-ff') {
-      Store.write((s) => { s.clockOffset = (s.clockOffset || 0) + 10 * DAY; }, 'clock');
-      UI.Ops.tick();
-      UI.toast('10일 앞당겼어요 · 완료 30일 지난 건은 「정리됨」으로 바뀝니다', 'ok');
-    } else if (act === 'ad-ff-reset') {
-      Store.write((s) => { s.clockOffset = 0; }, 'clock');
-      UI.toast('시계를 되돌렸어요 · 이미 지운 정보는 돌아오지 않아요');
-    } else return false;
-    return true;
-  }
-
-  function onChange(e) {
-    const t = e.target;
-    if (t.dataset.q) { q[t.dataset.q] = t.value; update(); return true; }
-    if (t.dataset.actChange === 'ad-timeout') {
-      Store.write((s) => { s.settings.timeoutSec = +t.value; }, 'settings');
-      UI.toast('응답 기준 시간을 바꿨어요');
-      return true;
-    }
-    return false;
-  }
-
   function onSubmit(e) {
-    const f = e.target;
-    if (f.id === 'ad-new-cs') {
-      e.preventDefault();
-      const vendor = f.elements.vendor.value.trim(), loginId = f.elements.loginId.value.trim();
-      if (!vendor || !/^[a-z0-9_]{4,20}$/.test(loginId)) { UI.toast('업체 이름과 ID(영문 소문자·숫자·_ 4~20자)를 적어 주세요', 'bad'); return true; }
-      if (Store.get().csAccounts.some((a) => a.loginId === loginId)) { UI.toast('이미 있는 ID예요', 'bad'); return true; }
-      f.elements.vendor.value = ''; f.elements.loginId.value = ''; // 다시 그릴 때 입력값이 복원되지 않게 먼저 비움
-      Store.write((s) => { s.csAccounts.unshift({ id: 'ca' + Date.now().toString(36), loginId, vendor, active: true, createdAt: Store.now() }); }, 'issue-cs');
-      UI.toast(loginId + ' 발급 · 외주 CS 화면에서 이 ID로 로그인해 보세요', 'ok');
-      return true;
+    e.preventDefault();
+    var kind = e.target.getAttribute('data-form');
+    if (kind === 'cs') {
+      var inp = root.querySelector('#ad-vendor'), vendor = inp.value.trim();
+      var id = S.update(function (s) {
+        var nid = nextCsId(s);
+        s.csIds.push({ id: nid, vendor: vendor || '새 업체', issuedAt: Date.now(), lastUsedAt: null });
+        return nid;
+      });
+      issued.cs = id; inp.value = ''; issuedHtml('cs');
+      var c1 = root.querySelector('[data-key="cp-cs"]'); if (c1) c1.focus();
     }
-    if (f.id === 'ad-new-dev') {
-      e.preventDefault();
-      const name = f.elements.devname.value.trim();
-      if (!name) { UI.toast('기기 이름을 적어 주세요', 'bad'); return true; }
-      const token = Math.random().toString(36).slice(2, 8);
-      const place = f.elements.place.value;
-      f.elements.devname.value = '';
-      Store.write((s) => { s.devices.push({ id: 'dv' + Date.now().toString(36), name, place, token, active: true, createdAt: Store.now() }); }, 'issue-dev');
-      UI.toast(name + ' 주소 발급 · 새 탭에서 열어 보세요', 'ok');
-      return true;
+    if (kind === 'dev') {
+      var inp2 = root.querySelector('#ad-devname'), name = inp2.value.trim();
+      var tk = S.update(function (s) {
+        var t = 'dev-' + (s.devices.length + 1) + '-' + Math.random().toString(36).slice(2, 5);
+        s.devices.push({ token: t, name: name || '새 기기 ' + (s.devices.length + 1), place: '현장', issuedAt: Date.now(), lastSeenAt: null });
+        return t;
+      });
+      issued.dev = tk; inp2.value = ''; issuedHtml('dev');
+      var c2 = root.querySelector('[data-key="cp-dev"]'); if (c2) c2.focus();
     }
-    return false;
+  }
+  function onClick(e) {
+    var b = e.target.closest('[data-act]'); if (!b || !root.contains(b)) return;
+    var act = b.getAttribute('data-act'), s = S.get();
+    if (act === 'csv') csv(s);
+    if (act === 'chip') { var k = b.getAttribute('data-chip'); chips[k] = !chips[k]; renderChips(s); renderTable(s); renderAlert(s); }
+    if (act === 'clearq') { query = ''; root.querySelector('[data-testid="admin-search"]').value = ''; renderChips(s); renderTable(s); root.querySelector('[data-testid="admin-search"]').focus(); }
+    if (act === 'reset') { query = ''; chips = {}; root.querySelector('[data-testid="admin-search"]').value = ''; update(s); }
+    if (act === 'onlyLate') { chips.delayed = !chips.delayed; update(s); }
+    if (act === 'goto') { var t = root.querySelector('#' + b.getAttribute('data-to')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' }); root.querySelectorAll('.navlink').forEach(function (n) { n.toggleAttribute('aria-current', n === b); }); }
+    if (act === 'warp30') {
+      var n = S.update(function (st) {
+        var now = Date.now(), c = 0;
+        st.requests.forEach(function (r) {
+          if (r.status === 'done' && !r.purgedAt) {
+            r.purgedAt = now; c++;
+            if (r.cust) { r.cust.name = ''; r.cust.phone = ''; }
+          }
+        });
+        st.purges.push({ at: now, count: c });
+        return c;
+      });
+      root.querySelector('#ad-msg').textContent = n ? '완료된 ' + n + '건을 30일 지난 것으로 보고 정리했습니다. 고객 성함·연락처는 다시 볼 수 없고, 표에는 「정리됨」으로 남습니다.' : '정리할 건이 없습니다. 회신까지 끝난 건만 정리합니다.';
+    }
+    if (act === 'revoke') { openConfirm(b.getAttribute('data-cs') ? { kind: 'cs', id: b.getAttribute('data-cs') } : { kind: 'dev', id: b.getAttribute('data-device') }, b); }
+    if (act === 'confirmRevoke') doRevoke();
+    if (act === 'cancelRevoke') closeConfirm();
+    if (act === 'copyIssued') { var kind = b.getAttribute('data-kind'); U.copy(b.getAttribute('data-text')).then(function () { copiedKey = kind; issuedHtml(kind); setTimeout(function () { copiedKey = null; issuedHtml(kind); }, 2500); }); }
+  }
+  var returnFocus = null;
+  function openConfirm(target, from) {
+    confirmFor = target; returnFocus = from;
+    var s = S.get();
+    var name = target.kind === 'cs' ? target.id + ' (' + (S.csAccount(s, target.id) || {}).vendor + ')' : S.deviceName(s, target.id) + ' · #/factory/' + target.id;
+    root.querySelector('#ad-dialog').innerHTML = '<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-h" aria-describedby="dlg-p">' +
+      '<h2 id="dlg-h">' + esc(name) + ' 폐기</h2>' +
+      '<p id="dlg-p">' + (target.kind === 'cs' ? '이 ID로 열린 외주 CS 화면은 1초 안에 막힙니다.' : '이 주소로 열린 현장 화면은 1초 안에 막히고 소리도 멈춥니다.') + ' 되돌릴 수 없습니다. 지난 이력과 이름은 그대로 남습니다.</p>' +
+      '<div class="dialog-acts"><button type="button" class="btn btn-danger" data-act="confirmRevoke">폐기</button><button type="button" class="btn btn-secondary" data-act="cancelRevoke">취소</button></div></div></div>';
+    root.querySelector('#ad-dialog [data-act="cancelRevoke"]').focus(); // 위험한 쪽이 아닌 「취소」에 먼저
+  }
+  function closeConfirm() {
+    confirmFor = null; root.querySelector('#ad-dialog').innerHTML = '';
+    if (returnFocus && returnFocus.isConnected) returnFocus.focus();
+  }
+  function doRevoke() {
+    var t = confirmFor; if (!t) return;
+    S.update(function (s) {
+      var now = Date.now();
+      if (t.kind === 'cs') { var a = S.csAccount(s, t.id); if (a && !a.revokedAt) a.revokedAt = now; }
+      else { var d = S.device(s, t.id); if (d && !d.revokedAt) d.revokedAt = now; }
+    });
+    confirmFor = null; root.querySelector('#ad-dialog').innerHTML = '';
+    var h = root.querySelector('#ad-h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); }
   }
 
-  window.Admin = { mount, update, onClick, onChange, onSubmit };
+  App.admin = {
+    mount: mount, rerender: function () { update(S.get()); },
+    scrollTo: function (id) {
+      if (id === 'top') { window.scrollTo({ top: 0, left: 0, behavior: 'smooth' }); return; }
+      var t = root && root.querySelector('#' + id); if (t) t.scrollIntoView({ behavior: 'smooth', block: id === 'ad-foot' ? 'center' : 'start', inline: 'nearest' });
+    }
+  };
 })();

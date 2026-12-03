@@ -1,109 +1,72 @@
-/* 소리와 화면 꺼짐 방지
-   - 소리 파일 없이 Web Audio API로 경보음을 만든다.
-   - 브라우저는 사용자가 한 번 누르기 전에는 소리를 막으므로 "소리 켜기"에서 AudioContext를 연다. */
+/* 소리: Web Audio로 만든다(파일 없음). 현장 경보는 「확인」까지 반복, 상담원 차임은 한 번.
+   세 화면 함께 보기에서는 바깥 화면 하나가 소리를 내고, 칸(iframe)은 바깥 것을 빌려 쓴다. */
 (function () {
-  let ctx = null;
-  let alarmTimer = null;
-  let wakeLock = null;
-  let wantWake = false;
-  const state = { unlocked: false, alarming: false, wake: 'off' };
-  const subs = new Set();
+  'use strict';
+  var App = (window.App = window.App || {});
+  var ctx = null, enabled = false, alarming = false, timer = null, listeners = [];
+  var wake = { lock: null, state: 'off' }; // off | on | unsupported | failed
 
-  function notify() { subs.forEach((fn) => fn(state)); }
-
+  function notify() { listeners.slice().forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); }
   function unlock() {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return false;
-    if (!ctx) ctx = new AC();
-    if (ctx.state === 'suspended') ctx.resume();
-    state.unlocked = true;
-    beep(0, 1046, 0.12, 0.18); // 눌렀다는 확인용 짧은 소리
-    notify();
-    return true;
+    try { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return Promise.resolve(false); }
+    return ctx.resume().then(function () {
+      enabled = ctx.state === 'running';
+      notify();
+      if (enabled && alarming) beep();
+      return enabled;
+    }, function () { enabled = false; notify(); return false; });
   }
-
-  function beep(delay, freq, dur, vol) {
-    if (!ctx) return;
-    const t = ctx.currentTime + delay;
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.type = 'square';
-    o.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(ctx.destination);
-    o.start(t);
-    o.stop(t + dur + 0.02);
+  function tone(freq, start, dur, gain, type) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'square'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(gain, start + 0.015);
+    g.gain.setValueAtTime(gain, start + dur - 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(start); o.stop(start + dur + 0.02);
   }
-
-  /* 경보 한 묶음: 높-낮-높-낮 (공장 소음 속에서도 들리게 사각파) */
-  function burst(urgent) {
-    const f1 = urgent ? 1175 : 988, f2 = urgent ? 880 : 740;
-    beep(0, f1, 0.16, 0.22); beep(0.2, f2, 0.16, 0.22);
-    beep(0.4, f1, 0.16, 0.22); beep(0.6, f2, 0.2, 0.22);
-    if (navigator.vibrate) { try { navigator.vibrate([180, 80, 180]); } catch (e) { /* 무시 */ } }
+  // 사무실에서 놀라지 않을 음량. 두 음 + 쉼
+  function beep() {
+    if (!enabled || !ctx) return;
+    var t = ctx.currentTime + 0.02;
+    tone(880, t, 0.22, 0.07); tone(660, t + 0.28, 0.22, 0.07);
   }
-
-  function startAlarm(urgent) {
-    if (alarmTimer && state.urgent === !!urgent) return;
-    stopAlarm(true);
-    state.alarming = true; state.urgent = !!urgent;
-    if (state.unlocked) burst(urgent);
-    alarmTimer = setInterval(() => { if (state.unlocked) burst(state.urgent); }, urgent ? 1400 : 2000);
-    notify();
+  function setAlarm(on) {
+    if (on && !alarming) { alarming = true; beep(); timer = setInterval(beep, 1600); notify(); }
+    else if (!on && alarming) { alarming = false; clearInterval(timer); timer = null; notify(); }
   }
-
-  function stopAlarm(silent) {
-    if (alarmTimer) clearInterval(alarmTimer);
-    alarmTimer = null;
-    if (state.alarming) { state.alarming = false; if (!silent) notify(); }
-  }
-
-  /* 결과 도착 알림(CS 쪽) — 짧은 딩동 */
+  // 상담원 차임: 부드러운 사인파 두 음, 반복 없음
   function chime() {
-    if (!ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      ctx = new AC();
-    }
-    if (ctx.state === 'suspended') { ctx.resume().catch(() => {}); }
-    const t = ctx.currentTime;
-    [[0, 1318], [0.16, 1046]].forEach(([d, f]) => {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine'; o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t + d);
-      g.gain.exponentialRampToValueAtTime(0.25, t + d + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.5);
-      o.connect(g).connect(ctx.destination); o.start(t + d); o.stop(t + d + 0.55);
-    });
+    if (!enabled || !ctx) return;
+    var t = ctx.currentTime + 0.02;
+    tone(1046.5, t, 0.5, 0.06, 'sine'); tone(1318.5, t + 0.16, 0.7, 0.05, 'sine');
   }
+  function test() { if (enabled) beep(); }
 
-  async function requestWake() {
-    wantWake = true;
-    if (!('wakeLock' in navigator)) { state.wake = 'unsupported'; notify(); return; }
-    try {
-      wakeLock = await navigator.wakeLock.request('screen');
-      state.wake = 'on';
-      wakeLock.addEventListener('release', () => { state.wake = wantWake ? 'paused' : 'off'; notify(); });
-    } catch (e) {
-      state.wake = 'denied';
-    }
-    notify();
+  // 화면 꺼짐 방지
+  function keepAwake() {
+    if (!('wakeLock' in navigator)) { wake.state = 'unsupported'; notify(); return Promise.resolve(false); }
+    return navigator.wakeLock.request('screen').then(function (l) {
+      wake.lock = l; wake.state = 'on'; notify();
+      l.addEventListener('release', function () { wake.lock = null; if (wake.state === 'on') { wake.state = 'off'; notify(); } });
+      return true;
+    }, function () { wake.state = 'failed'; notify(); return false; });
   }
-
-  function releaseWake() {
-    wantWake = false;
-    if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
-    state.wake = 'off'; notify();
-  }
-
-  // 탭을 다시 보면 화면 꺼짐 방지를 다시 건다(브라우저가 탭 전환 때 풀어 버림)
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && wantWake && (!wakeLock || wakeLock.released)) requestWake();
-    if (document.visibilityState === 'visible' && ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && enabled && !wake.lock && wake.state !== 'unsupported') keepAwake();
   });
 
-  window.Sound = { state, unlock, startAlarm, stopAlarm, chime, requestWake, releaseWake,
-    subscribe(fn) { subs.add(fn); return () => subs.delete(fn); } };
+  var local = {
+    unlock: unlock, setAlarm: setAlarm, chime: chime, test: test, keepAwake: keepAwake,
+    isOn: function () { return enabled; }, isAlarming: function () { return alarming; },
+    wakeState: function () { return wake.state; },
+    onChange: function (f) { listeners.push(f); }
+  };
+
+  // 세 화면 함께 보기 안의 칸이면 바깥 화면의 소리를 쓴다
+  var host = null;
+  try { if (window.parent !== window && window.parent.App && window.parent.App.isTri) host = window.parent.App.sound; } catch (e) { host = null; }
+  App.sound = host || local;
+  App.soundIsHosted = !!host;
 })();
