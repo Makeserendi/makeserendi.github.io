@@ -1,0 +1,59 @@
+# 실행 기록 2026-12-04 · PostgreSQL 17.6 (일회용 컨테이너 docker run --rm, 실행 뒤 삭제) · ledger.sql → spend.sql → external-call.sql 순서로 실행
+# 회원 1: 일반 20,000 P · 출판 3,000 P / 상품 표: coffee 5,000 P · dept 80,000 P
+# 동시 실행: psql 세션 100개를 xargs -P 100 으로 한꺼번에 띄움. 교환은 API 역할(api_user, 표 권한 없음)로 exchange_coupon(회원, 상품 id, 키)만 부름
+# handler.ts: tsc 7.0.2 --strict --noEmit --exactOptionalPropertyTypes --noUnusedLocals --noUnusedParameters 통과
+
+== 적재: ledger.sql → spend.sql → external-call.sql ==
+ledger.sql ok
+spend.sql ok
+external-call.sql ok
+== 시드 (같은 키 적립 두 번 → 두 번째 f) ==
+t f t t 
+== API 역할 권한: 표 직접 쓰기 · 금액 인자 함수는 거절 ==
+ERROR:  permission denied for table point_ledger
+ERROR:  permission denied for function spend_points
+== 가격은 상품 표에서: 없는 상품 ==
+ERROR:  unknown product free-coupon
+== 같은 키 100번 동시 (api_user, exchange_coupon(회원 1, 'coffee', 같은 키)) ==
+     99 f
+      1 t
+1|-5000
+1
+== 다른 키 100번 동시 (쓸 수 있는 15,000 P, 커피 5,000 P) ==
+applied t: 3 · insufficient points: 97
+1|general|0|20000|20000
+0
+== 남의 키로 재시도 (회원 2가 회원 1의 키) ==
+ERROR:  idempotency key belongs to another member
+== REPEATABLE READ 에서는 차감을 거절 ==
+ERROR:  spend_points needs READ COMMITTED, got repeatable read
+== 외부 호출 확정 (2단계 → 3단계, 같은 호출 두 번 확정) ==
+t
+done
+done
+ERROR:  result must be done or failed, got maybe
+ERROR:  external call 999999 not found
+1|done|CPN-0001
+== 정기 배치: 고르기(짧은 트랜잭션) → 조회 → 실패 확정이면 환원 ==
+3
+0
+failed
+-5000|exchange|reversed|f
+5000|reversal|reversed|t
+== 후원: 출판 + 일반 두 줄을 한 호출로 잡고 실패 확정 ==
+t
+t
+failed
+-2000|support|reversed|sp-0001#publish
+-1000|support|reversed|sp-0001#general
+2000|reversal|reversed|sp-0001#publish:reversal
+1000|reversal|reversed|sp-0001#general:reversal
+1|general|5000|10000|15000
+1|publish|3000|0|3000
+== 지우기 · 고치기 · 사유 없는 조정 거절 ==
+ERROR:  point_ledger rows are never deleted; add a reversal row
+ERROR:  point_ledger rows are append-only
+ERROR:  new row for relation "point_ledger" violates check constraint "adjust_needs_reason"
+DETAIL:  Failing row contains (14, 1, general, 100, adjust, done, adj-1, null, null, null, 2026-12-03 19:12:01.417079+00).
+== 원장 합계 = 쓸 수 있음 + 확인 중 (모든 지갑) ==
+0|3

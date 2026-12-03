@@ -1,0 +1,21 @@
+/* 인쇄: 보고서처럼 종이로 읽는다. 누를 것 · 고정 띠는 숨기고, 발견마다 새 쪽. 값은 var(--…)만. */
+@media print {
+  @page { margin: 1.5cm; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { background: var(--color-surface); }
+  .sticky-top, .skip, #toast, .f-actions, .f-hint, .r-toc-actions, .fig-stub, .run-key .btn, .code-bar .btn, .r-codewrap > .btn, .rh-btns, .r-tour-btn span { display: none !important; }
+  .report { max-width: none; padding: 0; gap: var(--space-5); }
+  .r-head { grid-template-columns: minmax(0, 1fr) minmax(0, 18rem); }
+  .finding { break-before: page; }
+  .f-body { grid-template-columns: minmax(0, 1fr) var(--size-phone); }
+  .f-side { position: static; }
+  .phone-fig .phone { height: auto; overflow: visible; }
+  .phone-fig .u-mount { display: block; max-height: none; }
+  .u-screen { overflow: visible; }
+  .table-scroll, .r-ledger-scroll { overflow: visible; max-height: none; border: 0; }
+  .code pre { max-height: none; overflow: visible; white-space: pre-wrap; }
+  .r-review, #recon { break-before: page; }
+  .rv-item, .run, .proof, tr { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+  .admin .tabs, .admin .a-head-side .btn { display: none; }
+}

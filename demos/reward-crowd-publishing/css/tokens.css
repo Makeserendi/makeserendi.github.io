@@ -1,0 +1,239 @@
+/* 채택 DS — 「감사 장부」 (후보 X 기반 + Z 사용자 밀도 · Y 상태 막대 · 노랑 확인 중 칩 · 실행 정보 줄)
+   리워드·크라우드 출판 정합성 시험대. 이 파일이 유일한 값의 원천이다. CSS 변수만 둔다. 화면 CSS는 var(--…)만 쓴다.
+
+   :root                     시험대 · 대표가 여는 화면 (PC 1440). 기본 크기
+   [data-scale="user"]       사용자 휴대폰 화면 (390). 같은 이름이 글자 14~44 · 터치 48 · 입력 17로 바뀐다
+   [data-scale="admin"]      관리자 백오피스 표 화면 (PC). 같은 이름이 촘촘한 값(표 행 48)으로 바뀐다. 터치는 44 그대로
+   [data-surface="dark"]     어두운 면(데모 띠 · 토스트 · 확대 막). 포커스 고리를 노랑으로
+   [data-surface="light"]    어두운 면 안의 밝은 칸(뷰어 판독 칸). 포커스 고리를 다시 남색으로
+   prefers-reduced-motion    전환 0ms, 반복(스피너 · 스켈레톤) 0회
+
+   분기점 (미디어 쿼리는 변수를 못 쓰므로 여기 적고 화면 CSS는 이 값만 쓴다)
+   48rem  (768)   이 아래: 원장 표 → 행 카드, 확대 뷰어 한 칸, 사실 줄 2칸
+   68.75rem (1100) 이 아래: 시험대가 한 칸 + 「사용자 / 시험대 / 관리자」 전환 */
+
+:root {
+  /* ── 색: 바탕 · 면 ───────────────────────── */
+  --color-bg: #F4F2EC;               /* 장부 종이 */
+  --color-surface: #FFFFFF;          /* 카드 · 표 · 입력 · 휴대폰 칸 */
+  --color-surface-sunk: #EAE7DF;     /* 표 머리 · 눌린 면 · 스켈레톤 · 막음 칩 */
+  --color-surface-inverse: #1A2230;  /* 데모 띠 · 토스트 */
+  --color-scrim: rgba(16, 20, 28, 0.88); /* 확대 뷰어 뒤 막 */
+
+  /* ── 색: 글자 3단계 ──────────────────────── */
+  --color-text-1: #1A2230;   /* 본문 · 금액 */
+  --color-text-2: #3E4856;   /* 설명 · 라벨 */
+  --color-text-3: #575F6B;   /* 시각 · 키 · 힌트. 눌린 면 위에서도 5.2:1 */
+  --color-text-inverse: #FFFFFF;
+  --color-text-inverse-2: #C9CFD8;
+
+  /* ── 색: 경계 ────────────────────────────── */
+  --color-border: #D8D3C8;          /* 장부 가는 줄 (장식) */
+  --color-border-strong: #737B87;   /* 입력 · 보조 버튼 테두리 · 합계 줄. 면 위 3:1 이상 */
+
+  /* ── 색: 주색 (잉크 남색) ────────────────── */
+  --color-primary: #1E3A66;
+  --color-primary-hover: #172E52;
+  --color-primary-pressed: #10223D;
+  --color-primary-soft: #E4EAF4;
+  --color-on-primary: #FFFFFF;
+  --color-primary-text: #1E3A66;
+
+  /* ── 색: 표 행 (새 행 · 선택 행 · 올림) ───── */
+  --color-row-new: var(--color-primary-soft); /* 새로 들어온 원장 행. 늘 「새」 글자와 같이 */
+  --color-row-selected: #D9E2F0;     /* 목록|상세의 선택 행 면 */
+  --color-row-selected-edge: var(--color-primary); /* 선택 행 위 · 아래 · 오른쪽 2px 선 */
+  --color-row-hover: #F8F7F3;
+
+  /* ── 색: 포커스 ─────────────────────────── */
+  --color-focus: #1E3A66;
+  --color-focus-inverse: #FFD36B;
+  --focus-ring: var(--color-focus);  /* 지금 면에서 쓸 고리 색. data-surface가 바꾼다 */
+
+  /* ── 색: 의미 (fill = 채움 · soft = 옅은 면 · text = 글자 · on = 채움 위 글자) ── */
+  --color-danger: #A3221B;
+  --color-danger-soft: #FAE8E6;
+  --color-danger-text: #96201A;
+  --color-on-danger: #FFFFFF;
+
+  --color-warning: #E8A317;          /* 노랑 채움: 확인 중 칩 · 안전장치 끔 띠 (검은 글자만 올림) */
+  --color-warning-soft: #FDF1D8;
+  --color-warning-text: #774D00;
+  --color-warning-edge: #A26A00;     /* 노랑 쪽 테두리 · 막대. 흰 면 위 4.6:1 */
+  --color-on-warning: #1A2230;
+
+  --color-success: #1D6638;
+  --color-success-soft: #E2F0E6;
+  --color-success-text: #195A31;
+  --color-on-success: #FFFFFF;
+
+  --color-info: #245C86;
+  --color-info-soft: #E2EDF5;
+  --color-info-text: #1F527A;
+
+  --color-disabled-bg: #E3E0D8;
+  --color-disabled-fg: #575F6B;
+
+  /* ── 상태 (bg 면 · fg 글자 · edge 테두리 · bar 행 왼쪽 4px 막대). 늘 기호 + 낱말과 함께 ── */
+  /* ✓ 확정: 원장에 반영 끝 — 옅은 초록 */
+  --status-done-bg: var(--color-success-soft);   --status-done-fg: var(--color-success-text);   --status-done-edge: var(--color-success);   --status-done-bar: var(--color-success);
+  /* … 확인 중: 잡아 둔 포인트 — 노랑 채움 (유일한 채운 노랑) */
+  --status-hold-bg: var(--color-warning);   --status-hold-fg: var(--color-on-warning);   --status-hold-edge: var(--color-warning-edge);   --status-hold-bar: var(--color-warning-edge);
+  /* ↺ 환원: 역거래 행 — 보라 */
+  --status-reversed-bg: #ECE8F3; --status-reversed-fg: #4A3B6B; --status-reversed-edge: #75669A; --status-reversed-bar: #75669A;
+  /* ⊘ 막음: 중복을 거절(정상 동작이라 빨강 아님) — 회색 */
+  --status-blocked-bg: var(--color-surface-sunk); --status-blocked-fg: var(--color-text-2); --status-blocked-edge: var(--color-border-strong); --status-blocked-bar: var(--color-border-strong);
+  /* = 일치: 검증 결과 — 초록 채움 (확정과 모양이 다름) */
+  --status-match-bg: var(--color-success);  --status-match-fg: var(--color-on-success);  --status-match-edge: var(--color-success);  --status-match-bar: var(--color-success);
+  /* ≠ 불일치: 검증 결과 — 빨강 채움 */
+  --status-mismatch-bg: var(--color-danger); --status-mismatch-fg: var(--color-on-danger); --status-mismatch-edge: var(--color-danger); --status-mismatch-bar: var(--color-danger);
+
+  /* ── 꼬리표 (상태가 아님: 상태색을 쓰지 않는다) ── */
+  /* ≈ 가정: 중립 면 + 점선 */
+  --tag-assume-bg: var(--color-surface);    --tag-assume-fg: var(--color-text-2);    --tag-assume-edge: var(--color-border-strong);
+  /* » 2차 범위: 파랑 (파랑은 2차 범위 · 흉내 표기에만) */
+  --tag-later-bg: var(--color-info-soft);     --tag-later-fg: var(--color-info-text);     --tag-later-edge: var(--color-info);
+  /* (데모) 연동 표기: 중립 면 + 실선 */
+  --tag-demo-bg: var(--color-surface);      --tag-demo-fg: var(--color-text-2);      --tag-demo-edge: var(--color-border-strong);
+
+  /* ── 방향 (사용자 내역): + 적립 / − 교환·후원 ── */
+  --dir-in-bg: var(--color-success-soft);        --dir-in-fg: var(--color-success-text);        --dir-in-edge: var(--color-success);
+  --dir-out-bg: var(--color-surface);       --dir-out-fg: var(--color-text-1);       --dir-out-edge: var(--color-border-strong);
+
+  /* ── 코드 뷰어 (밝은 장부 면) ─────────────── */
+  --color-code-bg: #FAF9F5;
+  --color-code-fg: #1A2230;
+  --color-code-muted: #5E6672;
+  --color-code-key: #1E3A66;
+  --color-code-str: #195A31;
+  --color-code-num: #8A3B12;
+
+  /* ── 그림자 (2단계) ───────────────────────── */
+  --shadow-1: 0 1px 2px rgba(26, 34, 48, 0.08);
+  --shadow-2: 0 8px 24px rgba(26, 34, 48, 0.18);
+
+  /* ── 선 · 포커스 ─────────────────────────── */
+  --line-1: 1px;
+  --line-2: 2px;
+  --line-3: 3px;       /* 합계 이중선 · 탭 밑줄 · 흉내 표기 막대 */
+  --bar-w: 4px;        /* 행 · 숫자 칸 왼쪽 상태 막대 */
+  --focus-width: 3px;
+  --focus-offset: 2px;
+
+  /* ── 글꼴: 한글 라벨은 비례폭, 금액은 비례폭 + tnum, 키 · 시각 · 코드만 고정폭 ── */
+  --font-sans: "Pretendard Variable", Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-num: "Pretendard Variable", Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "D2Coding", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-symbol: "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", "Noto Sans Symbols 2", sans-serif; /* 칩 기호 ✓ … ↺ ⊘ = ≠ ≈ » ⚠ (그림 문자 대체 방지) */
+
+  /* ── 글자 크기 (시험대 기본) ─────────────── */
+  --text-xs: 13px;     /* 키 · 시각 · 표 머리 (시험대 · 관리자만) */
+  --text-sm: 14px;     /* 설명 · 라벨 · 버튼 */
+  --text-md: 16px;     /* 본문 */
+  --text-lg: 20px;     /* 소제목 · 사실 줄 값 */
+  --text-xl: 28px;     /* 숫자 칸 */
+  --text-2xl: 40px;    /* 원장 합계 식 */
+  --text-input: 16px;  /* 입력 · 선택 글자. 16 미만이면 iOS가 확대한다 */
+  --leading-tight: 1.25;
+  --leading-body: 1.6;
+  --leading-code: 1.75;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+
+  /* ── 간격 (4의 배수 8단계) ────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* ── 모서리 (3단계 + 칩) ─────────────────── */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-chip: 2px;  /* 도장처럼 각진 칩 */
+  --radius-round: 999px;
+
+  /* ── 밀도: 터치 · 입력 높이 · 표 행 ──────── */
+  --touch-min: 44px;   /* 누를 수 있는 모든 것의 최소 */
+  --control-h: 44px;   /* 입력 · 선택 · 버튼 높이 (같은 줄에서 높이 · 위쪽 선이 맞는다) */
+  --row-h: 56px;       /* 원장 표 행 최소 높이 */
+  --row-pad-y: 8px;
+  --row-pad-x: 12px;
+  --icon: 16px;
+
+  /* ── 배치 ───────────────────────────────── */
+  --size-page: 1200px;
+  --size-phone: 390px;
+  --size-col-min: 280px;
+  --size-viewer-side: 360px;  /* 확대 뷰어 판독 칸. 사진 칸은 남는 폭 전부 */
+  --size-toast: 544px;
+  --size-receipt: 384px;
+  --size-thumb: 64px;
+
+  /* ── 층 (z-index) ───────────────────────── */
+  --z-raised: 1;       /* 타임라인 점 · 표 안 겹침 */
+  --z-sticky: 10;      /* 데모 띠 · 표 머리 고정 */
+  --z-toast: 30;
+  --z-scrim: 40;       /* 확대 뷰어 뒤 막 */
+  --z-viewer: 41;
+
+  /* ── 움직임 (시간 2 · 이징 1 · 반복) ──────── */
+  --dur-fast: 120ms;   /* 누름 · 토글 · 칩 바뀜 */
+  --dur-base: 220ms;   /* 새 원장 행 들어옴. 스피너 한 바퀴 = 4배, 스켈레톤 반 주기 = 6배 */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-repeat: infinite;
+}
+
+/* 사용자 휴대폰 (390). 색은 그대로, 크기만 크게. 한 손 · 엄지 · 17px 본문 */
+[data-scale="user"] {
+  --text-xs: 14px;     /* 사용자 화면 최소 글자 */
+  --text-sm: 15px;
+  --text-md: 17px;
+  --text-lg: 21px;
+  --text-xl: 28px;
+  --text-2xl: 44px;    /* 「지금 쓸 수 있어요」 잔액 */
+  --text-input: 17px;
+  --leading-body: 1.55;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-chip: 4px;
+
+  --touch-min: 48px;
+  --control-h: 48px;
+  --row-h: 64px;
+  --row-pad-y: 12px;
+  --row-pad-x: 16px;
+  --icon: 20px;
+}
+
+/* 관리자 백오피스 표 (PC). 촘촘하게, 터치 44는 유지 */
+[data-scale="admin"] {
+  --text-xs: 13px;
+  --text-sm: 14px;
+  --text-md: 15px;
+  --text-lg: 18px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+  --text-input: 16px;
+  --leading-body: 1.45;
+
+  --touch-min: 44px;
+  --control-h: 44px;
+  --row-h: 48px;       /* 시험대 56 → 관리자 48 */
+  --row-pad-y: 4px;
+  --row-pad-x: 8px;
+}
+
+[data-surface="dark"] { --focus-ring: var(--color-focus-inverse); }
+[data-surface="light"] { --focus-ring: var(--color-focus); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur-base: 0ms; --motion-repeat: 0; }
+}
