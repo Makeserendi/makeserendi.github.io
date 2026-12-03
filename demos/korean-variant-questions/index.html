@@ -3,36 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>국어 변형 문제 출제 · 시제품</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="css/app.css">
+<title>국어 변형 문제 출제실 · 제안용 시제품</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-kr@5.3.1/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-kr@5.3.1/700.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
 </head>
-<body>
-<div class="demo-banner" role="note">제안용 시제품 · 예시 데이터로 동작합니다</div>
-
-<div class="app">
-  <aside class="side">
-    <div class="brand">
-      <span class="brand-mark">국</span>
-      <div><b>변형 문제 출제실</b><small>고등 국어 · 학원 전용</small></div>
-    </div>
-    <nav class="nav" id="nav"></nav>
-    <div class="side-foot">
-      <label class="who">
-        <span>지금 사용하는 사람</span>
-        <select id="userSel"></select>
-      </label>
-      <button type="button" class="link-btn" data-act="reset">예시 데이터 처음으로</button>
-    </div>
-  </aside>
-  <main class="main" id="main" tabindex="-1"></main>
+<body data-route="solve">
+<a class="skip no-print" href="#view" data-act="skip">본문으로 건너뛰기</a>
+<div class="demo-banner no-print" data-testid="demo-banner" data-surface="dark">
+  <p><b>제안용 시제품 · 가짜 데이터로 동작합니다</b> <span class="banner-sub">학교·학원·선생님 이름은 모두 가상입니다</span></p>
+  <div class="banner-acts"><button class="btn btn-inverse side-tab" type="button" id="side-tab" data-act="drawer-toggle" aria-expanded="false" aria-controls="drawer">원장 승인함 <span class="side-count num" id="side-count" aria-label="확인 기다리는 세트 수">0</span></button>
+  <button class="btn btn-inverse" type="button" data-testid="demo-reset" data-act="demo-reset">예시 데이터 처음으로</button></div>
 </div>
-
-<div id="print-root" aria-hidden="true"></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<script src="js/data.js"></script>
-<script src="js/app.js"></script>
+<header class="topbar no-print">
+  <p class="brand">국어 변형 문제 출제실</p>
+  <nav class="tabs" aria-label="메뉴">
+    <a href="#/solve" data-route-link="solve">풀어 보기</a>
+    <a href="#/make" data-route-link="make">만들기</a>
+    <a href="#/review" data-route-link="review">검수·출력</a>
+    <a href="#/bank" data-route-link="bank">문제 은행</a>
+    <a href="#/rules" data-route-link="rules">학교별 규칙</a>
+    <a href="#/material" data-route-link="material">수업 자료</a>
+  </nav>
+  <label class="who"><span>지금 사용자</span>
+    <select class="select" data-testid="user-switch" id="user-switch"></select>
+  </label>
+</header>
+<nav class="tourbar no-print" aria-label="둘러보기">
+  <span class="tour-label">둘러보기</span>
+  <ol class="tour">
+    <li><a href="#/solve" data-testid="tour-step" data-step="1">풀어 보기</a></li>
+    <li><a href="#/print" data-testid="tour-step" data-step="2" data-act="print-set">시험지 PDF</a></li>
+    <li><a href="#/process" data-testid="tour-step" data-step="3">만들어진 과정</a></li>
+    <li><a href="#/rules" data-testid="tour-step" data-step="4">학교별 규칙</a></li>
+  </ol>
+</nav>
+<main id="view" class="view" tabindex="-1"></main>
+<aside class="drawer no-print" id="drawer" aria-labelledby="drawer-title" hidden></aside>
+<div class="toast-region no-print" id="toasts" aria-live="polite"></div>
+<script src="app.js"></script>
 </body>
 </html>

@@ -1,0 +1,188 @@
+/* 채택 DS — 「시험지 그대로」 (후보 Z 기반 + X · Y 차용, stage1/VERDICT.md 반영)
+   이 파일이 값의 유일한 원천이다. CSS 변수 선언만 둔다. 화면 CSS는 var(--…)만 쓴다.
+
+   :root                       화면 (학원 윈도우 PC · 390 휴대폰)
+   @media (max-width: 37.5em)  좁은 화면: 지문 글자 · 줄 번호 칸 · 카드 안쪽 여백만 바뀐다
+   [data-print]                A4 시험지 (화면 미리보기와 인쇄가 같은 값)
+   [data-print][data-lineno="on"]  교사용 인쇄: 지문 줄 번호를 켠다 (학생용은 끈 상태가 기본)
+   prefers-reduced-motion      움직임 0
+
+   원칙: 흑백으로 뽑아도 모든 표시가 구분된다. 상태 · 정답 · 근거는 모양(선 종류 · 채움 · 기호 · 낱말)이 먼저, 색은 덧붙임.
+   빨강(--color-pen)은 채점 표시(○ 맞음 · ／ 틀림 · 맞힌 수)에만 쓴다. 파랑(--color-focus)은 포커스에만 쓴다. */
+:root {
+  /* ── 색: 바탕 · 면 ── */
+  --color-bg: #E7E5E0;              /* 책상 */
+  --color-surface: #FFFFFF;         /* 종이 · 카드 · 입력 */
+  --color-surface-sunken: #F1F0EC;  /* 칸 구분 · 해설 상자 · 못 누름 */
+  --color-surface-inverse: #18191B; /* 시제품 띠 · 토스트 · 뷰어 */
+  --color-overlay: #18191BE6;       /* 확대 뷰어 뒤 막 */
+  --color-paper: #FFFFFF;           /* 시험지 종이 */
+
+  /* ── 색: 글자 3단계 (먹) ── */
+  --color-text-1: #111214;          /* 종이 18.7:1 · 책상 14.9:1 */
+  --color-text-2: #3D3F44;          /* 책상 8.4:1 */
+  --color-text-3: #55585E;          /* 책상 5.7:1 · 오목 면 6.3:1 */
+  --color-text-inverse: #FFFFFF;
+  --color-placeholder: #5F6268;     /* 종이 6.0:1 */
+
+  /* ── 색: 경계 ── */
+  --color-border: #CFCCC5;          /* 장식 선 (정보 없음) */
+  --color-border-strong: #6E6B65;   /* 누를 수 있는 것의 테두리: 종이 5.3:1 · 책상 4.2:1 */
+  --color-rule: #111214;            /* 괘선 · 표 위아래 굵은 줄 */
+
+  /* ── 색: 주색 (먹 하나) ── */
+  --color-primary: #18191B;         /* 흰 글자 17.6:1 */
+  --color-primary-hover: #3A3B3E;
+  --color-primary-pressed: #000000;
+  --color-primary-soft: #ECEBE8;    /* 올림 · 고른 행 면 */
+  --color-on-primary: #FFFFFF;
+  --color-select: #111214;          /* 고름 표시 = 먹 2px 테두리 + 채운 원. 포커스(파랑)와 다른 색 */
+
+  /* ── 색: 포커스 (파랑은 여기에만) ── */
+  --color-focus: #1D4FD6;           /* 종이 6.7:1 · 책상 5.3:1 · 형광 5.7:1 */
+  --color-focus-inverse: #FFFFFF;   /* 어두운 면 (data-surface="dark") */
+
+  /* ── 색: 빨간 펜 (채점에만) ── */
+  --color-pen: #B42318;             /* 종이 6.6:1 · 책상 5.2:1 */
+
+  /* ── 색: 의미 (fg 글자 · fill 채움 · soft 면 · edge 테두리). 경고 · 위험도 기호(▲ ✕)를 함께 쓴다 ── */
+  --color-danger-fg: #8E1F17;
+  --color-danger-fill: #8E1F17;
+  --color-danger-soft: #F7E6E3;
+  --color-on-danger: #FFFFFF;
+  --color-warning-fg: #7A4300;
+  --color-warning-soft: #FBEED6;
+  --color-warning-edge: #7A4300;
+  --color-success-fg: #1E5E34;
+  --color-success-soft: #E4F0E6;
+  --color-info-fg: var(--color-text-1);   /* 정보도 먹 + ⓘ. 파랑은 포커스만 */
+  --color-info-soft: var(--color-surface-sunken);
+
+  /* ── 색: 문항 도메인 ── */
+  --color-evidence-bg: #FFF07A;     /* 근거 형광 (글자 16:1). 인쇄물에는 나오지 않는다 */
+  --color-evidence-edge: #111214;   /* 근거 줄의 줄 번호 칸 막대 · 「근거」 표 · 정답 줄 표시. 밑줄은 쓰지 않는다(㉠ 밑줄과 구분) */
+  --color-lineno: var(--color-text-3);
+  --color-correct-fg: var(--color-pen);   /* 맞음 = 원 숫자 둘레 빨간 동그라미 + 「정답」 */
+  --color-wrong-fg: var(--color-pen);     /* 내 답 틀림 = 빨간 빗금(번호는 가리지 않음) + 「내 답 · 틀림」 */
+  --color-diff-del-fg: var(--color-text-2);  /* 지운 말: 취소선 + 회색 면 */
+  --color-diff-del-bg: #ECEBE8;
+  --color-diff-ins-fg: var(--color-text-1);  /* 넣은 말: 두 줄 밑줄 + 굵게 */
+  --color-diff-ins-bg: var(--color-surface);
+
+  /* ── 문항 상태 (칩과 카드 왼쪽 띠가 같은 선 종류) ── */
+  --status-ai-fg: var(--color-text-2);          --status-ai-bg: var(--color-surface);           --status-ai-line: dashed;  /* 점선 · 빈 마름모 */
+  --status-teacher-fg: var(--color-text-1);     --status-teacher-bg: var(--color-surface);      --status-teacher-line: solid; /* 실선 · 반 채운 원 */
+  --status-owner-fg: var(--color-text-inverse); --status-owner-bg: var(--color-primary);        --status-owner-line: solid; /* 먹 채움 · ✓ · 굵은 띠 */
+  --status-excluded-fg: var(--color-text-2);    --status-excluded-bg: var(--color-surface-sunken); --status-excluded-line: dotted; /* 취소선 · ✕ · 점점선 띠 */
+  --status-pending-fg: var(--color-warning-fg); --status-pending-bg: var(--color-warning-soft); --status-pending-line: double; /* 이중선 · 점 원 (세트 표시) */
+
+  /* ── 글꼴: 명조 웹 글꼴(Noto Serif KR, jsDelivr fontsource) → 설치된 명조 → 고딕. 일반 serif로 떨어지지 않게 해서
+        한글은 고딕 · 숫자는 다른 세리프가 섞이는 일을 막는다. 숫자도 같은 글꼴에서 나온다. ── */
+  --font-sans: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "맑은 고딕", sans-serif;
+  --font-serif: "Noto Serif KR", "Noto Serif CJK KR", "Source Han Serif K", "Batang", "바탕", "AppleMyungjo", "Pretendard Variable", Pretendard, "Malgun Gothic", "맑은 고딕", sans-serif;
+  --font-heading: var(--font-serif);  /* 화면 제목은 명조 하나로 */
+  --text-xs: 13px;      /* 기록 줄 · 칩 · 줄 번호 */
+  --text-sm: 15px;      /* 조작부 · 표 · 버튼 */
+  --text-md: 17px;      /* 발문 · 선지 · 해설 */
+  --text-lg: 19px;      /* 문항 번호 · 큰 줄 */
+  --text-xl: 24px;      /* 화면 제목 */
+  --text-2xl: 32px;     /* 큰 숫자 (맞힌 수 · 채택률) */
+  --text-passage: var(--text-lg);   /* 지문: 원장이 화면에서 직접 푸는 글 19px */
+  --leading-tight: 1.3;
+  --leading-body: 1.6;
+  --leading-passage: 1.85;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+
+  /* ── 간격 8단계 (4의 배수) ── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --pad-card: var(--space-5);       /* 카드 · 지문 안쪽 여백 (좁은 화면에서 줄어듦) */
+
+  /* ── 선 ── */
+  --line: 1px;
+  --line-strong: 2px;
+  --line-heavy: 3px;
+  --line-double: 4px;               /* 이중선이 13px 칩에서도 두 줄로 보이는 최소 두께 */
+  --rail-w: 4px;                    /* 검수 카드 왼쪽 상태 띠 */
+  --rail-w-double: 6px;             /* 원장 확인 전 (이중선) */
+  --rail-w-heavy: 8px;              /* 원장 확인 (먹 채움) */
+  --focus-width: 3px;
+  --focus-offset: 2px;
+
+  /* ── 모서리 (종이라 거의 각지게) · 그림자 ── */
+  --radius-sm: 0px;
+  --radius-md: 2px;
+  --radius-lg: 4px;
+  --shadow-1: 0 1px 0 #11121433, 0 0 0 1px #1112140F;    /* 종이 한 장 */
+  --shadow-2: 0 2px 0 #11121433, 0 12px 32px #11121433;  /* 겹친 종이 · 뷰어 */
+
+  /* ── 크기 ── */
+  --touch-min: 44px;
+  --touch-choice: 52px;             /* 선지 행 */
+  --chip-h: 28px;                   /* 칩 (이중선 칩 포함) */
+  --banner-h: 52px;                 /* 시제품 띠. 포커스가 띠 아래로 숨지 않게 scroll-padding에 씀 */
+  --mark: 10px;                     /* 칩 앞 모양 */
+  --choice-dot: 28px;               /* 선지 원 숫자 */
+  --pen-mark: 40px;                 /* 채점 동그라미 · 빗금 길이 */
+  --lineno-w: 32px;                 /* 지문 줄 번호 칸 */
+  --icon-md: 20px;
+  --ledger-col-s: 56px;             /* 장부 표: 선지 · 번호 칸 */
+  --ledger-col-m: 132px;            /* 장부 표: 판단 · 단계 칸 (폭 고정 → 행마다 이유 칸이 같은 자리에서 시작) */
+
+  /* ── 배치 ── */
+  --layout-max: 1200px;
+  --layout-form: 600px;
+  --layout-passage: 34em;
+  --layout-toast: 420px;
+  --layout-label: 140px;
+  --layout-col: 30em;               /* 견본 칸 최소 폭 (5지선다는 2칸까지만) */
+  --layout-viewer-h: 320px;         /* 확대 뷰어 칸 높이 (넘치면 안에서 스크롤) */
+
+  /* ── 움직임 ── */
+  --dur-1: 120ms;
+  --dur-2: 260ms;
+  --dur-loop: 800ms;                /* 처리 중 회전 한 바퀴 */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (max-width: 37.5em) {
+  :root {
+    --text-passage: var(--text-md);  /* 390에서 한 줄 약 19자 (19px이면 15자) */
+    --lineno-w: 0px;                 /* 줄 번호를 숨기고 원문 줄을 이어 흐르게 한다 */
+    --pad-card: var(--space-4);
+  }
+}
+
+/* ── 인쇄 토큰: A4 시험지. 화면 미리보기도 같은 값 ── */
+[data-print] {
+  --sheet-w: 210mm;
+  --sheet-h: 297mm;
+  --sheet-h-print: 296mm;           /* 인쇄 때 종이 한 장 높이. 1mm 덜어 반올림으로 빈 쪽이 생기지 않게 */
+  --sheet-margin: 15mm;
+  --sheet-gutter: 8mm;
+  --sheet-text: 10pt;               /* 수능 11.5pt × A4 비율 → 학원 A4 2단 10pt */
+  --sheet-small: 8.5pt;
+  --sheet-item-no: 11.5pt;          /* 본문의 1.15배 (수능 실측 1.13배) */
+  --sheet-head: 16pt;
+  --sheet-leading: 1.65;
+  --sheet-rule: 0.6pt;
+  --sheet-rule-heavy: 1.5pt;
+  --sheet-indent: 1em;
+  --sheet-lineno-w: 0mm;            /* 학생용: 줄 번호 없음 */
+  --sheet-lineno-size: 7pt;
+}
+[data-print][data-lineno="on"] {
+  --sheet-lineno-w: 6mm;            /* 교사용: 지문 왼쪽 여백에 5줄마다 번호 */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-1: 0ms; --dur-2: 0ms; --dur-loop: 0ms; }
+}
