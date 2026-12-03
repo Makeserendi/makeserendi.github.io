@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#111D30">
+<title>공유오피스 입주사 앱 · 디자인 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/page.css">
+</head>
+<body>
+<div class="demo-flag" role="note"><i></i>제안용 디자인 시안 · 가짜 데이터</div>
+
+<header class="topnav"><div class="topnav__in">
+  <span class="wordmark">OFFICE <small>입주사 앱 디자인 시안</small></span>
+  <nav><a href="#system">디자인 시스템</a><a href="#app">멤버 앱</a><a href="#board">매니저 예약판</a></nav>
+</div></header>
+
+<main>
+<section class="wrap hero">
+  <div>
+    <div class="eyebrow">시각 디자인 리뉴얼 시안 · 흐름은 그대로</div>
+    <h1>호텔 프런트처럼<br>조용하고 정돈된 오피스 앱</h1>
+    <p>화면 구성과 사용 흐름은 지금 앱 그대로 두고, 색·글자·간격·버튼·아이콘·움직임만 한 가지 규칙으로 다시 맞췄습니다. 아래 디자인 시스템 한 장으로 약 30개 화면을 같은 기준으로 그립니다. 멤버 앱과 매니저 예약판은 직접 눌러 볼 수 있습니다.</p>
+  </div>
+  <div class="mood">
+    <div><b>딥네이비 하나</b><span>강조는 색이 아니라 네이비 반전과 굵기로만 합니다.</span></div>
+    <div><b>연한 회색 카드</b><span>선 대신 면으로 나눠 화면이 조용해집니다.</span></div>
+    <div><b>포인트 색 없음</b><span>상태색도 채도를 낮춰 경고가 소리치지 않게 합니다.</span></div>
+    <div><b>넉넉한 여백</b><span>4px 단위 간격으로 화면마다 달랐던 간격을 맞춥니다.</span></div>
+  </div>
+</section>
+
+<!-- ================= 디자인 시스템 ================= -->
+<section class="wrap section" id="system">
+  <div class="section__head">
+    <div><div class="eyebrow">01 · 디자인 시스템</div><h2>한 장으로 보는 기준</h2></div>
+    <p>개발에서는 같은 이름의 토큰(theme 파일)으로 옮겨, 화면마다 숫자를 따로 적지 않게 합니다. Figma 원본에도 같은 이름으로 정리합니다.</p>
+  </div>
+
+  <div class="sheet-grid">
+    <!-- 색 -->
+    <div class="panel panel--12">
+      <h3>색 <small>이름 · hex · 쓰는 곳</small></h3>
+      <div class="swatch-group"><span class="t-label">Navy · 기본</span>
+        <div class="swatches" id="sw-navy"></div></div>
+      <div class="swatch-group"><span class="t-label">Gray · 면과 선</span>
+        <div class="swatches" id="sw-gray"></div></div>
+      <div class="swatch-group"><span class="t-label">Status · 채도를 낮춘 상태색</span>
+        <div class="swatches" id="sw-status"></div></div>
+      <p class="note">배경은 흰색(#FFFFFF), 카드는 gray-100. 본문 글자는 navy-900, 보조 글자는 navy-600·500까지만 써서 흰 배경에서 대비 4.5:1 이상을 지킵니다. gray-400은 비활성·자리표시 글자에만 씁니다.</p>
+    </div>
+
+    <!-- 글자 -->
+    <div class="panel panel--7">
+      <h3>글자 <small>Pretendard · 숫자는 고정폭</small></h3>
+      <div class="type-row"><span class="name">Display</span><span class="t-display num">1,331,000원</span><code>28 / 36 · 600</code></div>
+      <div class="type-row"><span class="name">Title</span><span class="t-title">예약 내용을 확인해 주세요</span><code>22 / 30 · 600</code></div>
+      <div class="type-row"><span class="name">Headline</span><span class="t-head">회의실 예약하기</span><code>17 / 24 · 600</code></div>
+      <div class="type-row"><span class="name">Body</span><span class="t-body">시작 1시간 전까지 취소하면 코인이 모두 돌아와요.</span><code>15 / 23 · 400</code></div>
+      <div class="type-row"><span class="name">Small</span><span class="t-small ink-2">8층 · 최대 8명 · 모니터 · 화상회의</span><code>13 / 19 · 400</code></div>
+      <div class="type-row"><span class="name">Caption</span><span class="t-cap ink-3">12월 10일 (목)까지</span><code>12 / 16 · 500</code></div>
+      <div class="type-row"><span class="name">Label</span><span class="t-label ink-3">Today · 오늘 예약</span><code>11 / 14 · 600 · 자간 .12em</code></div>
+    </div>
+
+    <!-- 간격·모서리·그림자 -->
+    <div class="panel panel--5">
+      <h3>간격 <small>4px 단위</small></h3>
+      <div id="spaces"></div>
+      <h3 style="margin-top:24px">모서리</h3>
+      <div class="radii">
+        <div><i style="border-top-left-radius:6px"></i><b>r-xs 6</b><span>배지</span></div>
+        <div><i style="border-top-left-radius:10px"></i><b>r-sm 10</b><span>버튼·입력창</span></div>
+        <div><i style="border-top-left-radius:14px"></i><b>r-md 14</b><span>카드</span></div>
+        <div><i style="border-top-left-radius:20px"></i><b>r-lg 20</b><span>큰 카드·달력</span></div>
+        <div><i style="border-top-left-radius:28px"></i><b>r-xl 28</b><span>아래 시트</span></div>
+        <div><i style="border-top-left-radius:28px;border-top-right-radius:0"></i><b>pill</b><span>토글·알약</span></div>
+      </div>
+      <div class="shadows"><div style="box-shadow:var(--sh-1)">sh-1 · 세그먼트</div><div style="box-shadow:var(--sh-2)">sh-2 · 토스트</div><div style="box-shadow:var(--sh-3)">sh-3 · 끌기 중</div></div>
+    </div>
+
+    <!-- 버튼 -->
+    <div class="panel panel--12">
+      <h3>버튼 <small>높이 48 · 작은 버튼 36 · 눌리면 97.5%로 줄어듦</small></h3>
+      <div class="btn-matrix" id="btn-matrix"></div>
+      <p class="note">한 화면에 주 버튼(네이비)은 하나만 둡니다. 취소처럼 되돌리기 어려운 동작도 빨간 버튼 대신 확인 시트에서 한 번 더 묻는 방식으로 처리합니다.</p>
+    </div>
+
+    <!-- 입력 -->
+    <div class="panel panel--7">
+      <h3>입력 <small>회색 면 → 포커스 때 흰 면 + 네이비 테두리</small></h3>
+      <div class="inputs">
+        <div class="field"><label class="field__label">기본</label><input class="input" placeholder="예: 12가 3456"><div class="field__msg">숫자와 한글을 띄어 쓰지 않아도 돼요.</div></div>
+        <div class="field"><label class="field__label">포커스</label><input class="input is-focus" value="128가"><div class="field__msg">&nbsp;</div></div>
+        <div class="field"><label class="field__label">입력됨</label><input class="input" value="128가 4521"><div class="field__msg">&nbsp;</div></div>
+        <div class="field"><label class="field__label">오류</label><input class="input is-error" value="128 4521"><div class="field__msg is-error"><span data-icon="alert" data-size="14"></span>차량 번호를 확인해 주세요.</div></div>
+        <div class="field"><label class="field__label">비활성</label><input class="input" value="오늘 한도를 모두 썼어요" disabled><div class="field__msg">&nbsp;</div></div>
+        <div class="field"><label class="field__label">선택</label><select class="input"><option>시설</option><option>청구·결제</option></select><div class="field__msg">&nbsp;</div></div>
+      </div>
+      <div class="two-col" style="margin-top:8px">
+        <div class="field"><label class="field__label">세그먼트</label><div class="seg" id="seg-demo"><button type="button">30분</button><button type="button" class="is-on">1시간</button><button type="button">2시간</button></div></div>
+        <div class="field"><label class="field__label">시간 칩 · 선택 / 범위 / 불가</label><div class="slots" style="grid-template-columns:repeat(4,1fr)"><button class="chip is-on" type="button">15:30</button><button class="chip is-range" type="button">16:00</button><button class="chip" type="button">16:30</button><button class="chip" type="button" disabled>17:00</button></div></div>
+      </div>
+    </div>
+
+    <!-- 배지·목록 -->
+    <div class="panel panel--5">
+      <h3>배지</h3>
+      <div class="badges">
+        <span class="badge badge--ok">예약 확정</span><span class="badge badge--navy">이용 중</span><span class="badge">지난 예약</span>
+        <span class="badge badge--warn">납부 대기</span><span class="badge badge--ok">납부 완료</span><span class="badge badge--err">납부 지연</span>
+        <span class="badge">확인 중</span><span class="badge badge--ok">답변 완료</span><span class="badge badge--line badge--plain">고정 공지</span>
+      </div>
+      <h3 style="margin-top:24px">목록 행 <small>누르면 회색 면이 깔림</small></h3>
+      <div class="list">
+        <div class="row"><div class="row__icon"><span data-icon="receipt" data-size="18"></span></div><div class="row__main"><div class="row__title">11월 청구서</div><div class="row__sub">11월 9일 납부</div></div><span class="row__end num">1,298,000원</span></div>
+        <div class="row is-pressed"><div class="row__icon"><span data-icon="door" data-size="18"></span></div><div class="row__main"><div class="row__title">회의실 이용 규칙</div><div class="row__sub">눌린 상태</div></div><span class="row__end"><span data-icon="right" data-size="18"></span></span></div>
+        <div class="row"><div class="row__main"><div class="row__title"><span class="pin">고정</span>12월 11일 오전 소방 설비 점검</div><div class="row__sub">12월 3일</div></div><span class="row__end"><span data-icon="right" data-size="18"></span></span></div>
+      </div>
+    </div>
+
+    <!-- 카드 -->
+    <div class="panel panel--12">
+      <h3>카드 <small>네이비 카드는 화면당 하나 · 나머지는 연한 회색</small></h3>
+      <div class="cards-demo">
+        <div class="card card--navy card--press coin-card">
+          <div class="card__head"><span class="card__title"><span data-icon="coin" data-size="16"></span> 이번 달 회의실 코인</span><span class="t-cap" style="color:rgba(255,255,255,.5)">12월 31일까지</span></div>
+          <div class="coin-card__n num">19<small>/ 40</small></div>
+          <div class="meter"><i style="width:47.5%"></i></div>
+          <div class="coin-card__foot"><span>21코인 사용</span><span>회의실 예약</span></div>
+        </div>
+        <div class="card card--press bk-card" style="align-self:start">
+          <div class="bk-card__time"><b class="num">14:00</b><span>오늘</span></div>
+          <div><div class="bk-card__room">주간 제품 회의</div><div class="bk-card__sub num">자작 · 8층 · 14:00 – 15:00</div></div>
+          <span class="ink-3"><span data-icon="right" data-size="18"></span></span>
+        </div>
+        <div style="display:grid;gap:12px;align-self:start">
+          <div class="card card--press mini-stat"><span class="t-cap"><span data-icon="receipt" data-size="15"></span> 12월 청구서</span><b class="num">1,331,000원</b><span>12월 10일 (목)까지</span></div>
+          <div class="card card--white"><div class="t-cap ink-3" style="margin-bottom:4px">흰 카드 · 테두리 1px</div><div class="t-small">회색 카드 위에 한 번 더 나눌 때만 씁니다.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 아이콘 -->
+    <div class="panel panel--12">
+      <h3>아이콘 <small>직접 그린 선 아이콘 · 24 그리드 · 선 1.5 · 둥근 끝</small></h3>
+      <div class="icon-grid" id="icon-grid"></div>
+      <div class="icon-rules">
+        <div class="icon-anatomy"><span data-icon="calendar" data-size="64"></span></div>
+        <p class="t-small ink-2" style="max-width:640px">채우지 않은 선 하나로만 그립니다. 바깥 2px은 비워 두고, 끝과 모서리는 둥글게 처리합니다. 색은 글자색을 따라가며(currentColor) 선택된 탭만 네이비, 나머지는 회색입니다. 앱 아이콘과 스토어 이미지는 클라이언트 로고를 받아 같은 선 굵기로 맞춥니다.</p>
+      </div>
+    </div>
+
+    <!-- 상태 -->
+    <div class="panel panel--12">
+      <h3>빈 화면 · 오류 · 로딩 <small>같은 틀에 그림·제목·한 줄 설명·버튼 하나</small></h3>
+      <div class="states-demo">
+        <div><div class="state"><div class="state__art"><span data-icon="car" data-size="28"></span></div><div class="state__title">오늘 등록한 차량이 없어요</div><div class="state__text">손님이 오기 전에 차량 번호를 등록해 두면 입구에서 바로 열려요.</div><button class="btn btn--secondary btn--sm" type="button">차량 등록하기</button></div></div>
+        <div><div class="state"><div class="state__art state__art--err"><span data-icon="alert" data-size="28"></span></div><div class="state__title">청구서를 불러오지 못했어요</div><div class="state__text">인터넷 연결을 확인한 뒤 다시 시도해 주세요. 계속 안 되면 매니저에게 알려 주세요.</div><button class="btn btn--secondary btn--sm" type="button" id="retry-demo"><span data-icon="refresh" data-size="16"></span> 다시 시도</button></div></div>
+        <div class="loading-demo">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div class="spinner"></div><span class="t-small ink-3">짧은 대기는 스피너, 목록은 뼈대 화면</span></div>
+          <div class="skel" style="height:96px;border-radius:14px"></div>
+          <div style="display:flex;gap:12px;align-items:center"><div class="skel" style="width:36px;height:36px;border-radius:10px"></div><div style="flex:1;display:grid;gap:6px"><div class="skel" style="height:12px;width:60%"></div><div class="skel" style="height:10px;width:36%"></div></div></div>
+          <div style="display:flex;gap:12px;align-items:center"><div class="skel" style="width:36px;height:36px;border-radius:10px"></div><div style="flex:1;display:grid;gap:6px"><div class="skel" style="height:12px;width:48%"></div><div class="skel" style="height:10px;width:30%"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 움직임 -->
+    <div class="panel panel--12">
+      <h3>움직임 <small>짧고 조용하게 · 동작 줄이기 설정이면 끔</small></h3>
+      <div class="motion-list">
+        <div><b>누름</b><span>버튼·카드·칩이 살짝 줄었다 돌아옵니다.</span><code>120ms · scale .975</code><div class="press-demo" style="margin-top:6px">눌러 보기</div></div>
+        <div><b>화면 전환</b><span>다음 화면은 오른쪽에서 36px 밀려 들어오고, 뒤로 가면 반대로.</span><code>260ms · cubic-bezier(.2,.8,.2,1)</code></div>
+        <div><b>아래 시트</b><span>배경이 어두워지며 아래에서 올라옵니다. 변경·취소 확인에 씁니다.</span><code>320ms · translateY</code></div>
+        <div><b>완료</b><span>예약 완료 체크가 그려지듯 나타납니다. 축하 효과는 쓰지 않습니다.</span><code>450ms · stroke-dashoffset</code></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 멤버 앱 ================= -->
+<section class="wrap section" id="app">
+  <div class="section__head">
+    <div><div class="eyebrow">02 · 입주사 멤버 앱</div><h2>눌러 보는 화면</h2></div>
+    <p>왼쪽 목록이나 폰 안 버튼으로 이동합니다. 예약·시간 변경·취소·주차 등록·문의는 실제로 반영되고, 코인과 달력 점도 같이 바뀝니다.</p>
+  </div>
+  <div class="proto">
+    <div class="flow" id="flow"></div>
+    <div class="phone-holder" id="phone-holder"></div>
+    <div class="notes">
+      <div class="panel"><h4>흐름은 그대로</h4><ul><li>시간을 먼저 고르고 → 빈 방 → 코인 확인 순서 유지</li><li>홈 구성(달력·오늘 예약·코인·청구서·공지) 유지</li><li>탭 구조와 메뉴 이름은 지금 앱에 맞춰 조정</li></ul></div>
+      <div class="panel"><h4>바뀌는 것</h4><ul><li>화면마다 다르던 여백·글자 크기를 토큰으로 통일</li><li>예약 불가 방은 숨기지 않고 흐리게 + 이유 표시</li><li>코인 차감 전후를 한 줄씩 보여 줘 결제처럼 확인</li><li>빈 화면·오류·로딩을 같은 틀로</li></ul></div>
+      <div class="panel"><h4>공간 사진 자리</h4><p>회의실 그림은 자리표시용입니다. 받은 공간 사진으로 바꾸고, 같은 비율(1:1, 7:3)로 잘라 씁니다.</p></div>
+    </div>
+  </div>
+  <div class="gallery">
+    <div class="section__head" style="margin-bottom:18px"><div><div class="eyebrow">전체 화면</div><h2 style="font-size:22px">한눈에 보기</h2></div><p>누르면 위 폰에서 그 화면이 열립니다.</p></div>
+    <div class="gallery__grid" id="gallery"></div>
+  </div>
+</section>
+
+<!-- ================= 매니저 예약판 ================= -->
+<section class="wrap wrap--wide section" id="board">
+  <div class="section__head">
+    <div><div class="eyebrow">03 · 매니저 관리자 화면</div><h2>통합 예약판</h2></div>
+    <p>같은 디자인 시스템을 데스크톱에 적용했습니다. 블록을 끌어 옮기고, 오른쪽 끝을 끌어 길이를 바꾸고, 빈칸을 끌어 새 예약을 만들어 보세요. 겹치면 원래 자리로 돌아갑니다. 위 멤버 앱에서 한 예약도 여기 나타납니다.</p>
+  </div>
+  <div id="board-root"></div>
+</section>
+
+<footer class="wrap footer">제안용 디자인 시안입니다. 화면 속 회사·사람·금액·차량 번호는 모두 지어낸 것입니다.</footer>
+</main>
+
+<script src="js/icons.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sheet.js"></script>
+<script src="js/app.js"></script>
+<script src="js/board.js"></script>
+</body>
+</html>
