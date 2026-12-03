@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>엑셀 여러 파일 한 번에 합치기 — 폴더만 고르면 끝나는 매크로 (VBA 코드) · 메이크세렌디</title>
+<meta name="description" content="같은 양식의 엑셀 파일 수십 개를 복사·붙여넣기 없이 한 시트로 합치는 VBA 매크로. 폴더 선택 → 자동 합치기, 어느 파일에서 온 행인지도 표시. 코드 복사해서 바로 사용.">
+<link rel="canonical" href="https://makeserendi.github.io/guides/excel-merge-files-vba.html">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header><a href="../">메이크세렌디</a> · 자동화 가이드</header>
+
+<h1>엑셀 여러 파일을 한 번에 합치기<br>폴더만 고르면 끝나는 매크로</h1>
+<p class="lead">지점별 매출, 거래처별 주문, 월별 정산처럼 <b>양식이 같은 엑셀 파일</b>을 하나씩 열어 복사해 붙이고 계신가요? 아래 매크로는 폴더를 고르면 그 안의 엑셀 파일 첫 번째 시트를 전부 한 시트로 모으고, 맨 앞 칸에 어느 파일에서 온 행인지 적어 줍니다.</p>
+<h2>1. 매크로 넣을 파일 만들기</h2><ol><li>새 엑셀 파일을 열고 <b>Excel 매크로 사용 통합 문서(*.xlsm)</b>로 저장합니다.</li><li><code>Alt + F11</code>로 VBA 편집기를 열고, <b>삽입 → 모듈</b>을 누릅니다.</li><li>빈 창에 아래 코드를 붙여 넣습니다.</li></ol><pre><code>Sub 폴더_엑셀_합치기()
+    Dim folderPath As String, fileName As String
+    Dim wbSrc As Workbook, wsSrc As Worksheet, wsDst As Worksheet
+    Dim lastRow As Long, lastCol As Long, dstRow As Long
+    Dim firstFile As Boolean
+
+    With Application.FileDialog(msoFileDialogFolderPicker)
+        .Title = &quot;합칠 엑셀 파일이 있는 폴더를 고르세요&quot;
+        If .Show &lt;&gt; -1 Then Exit Sub
+        folderPath = .SelectedItems(1) &amp; Application.PathSeparator
+    End With
+
+    Application.ScreenUpdating = False
+    Set wsDst = ThisWorkbook.Worksheets.Add
+    wsDst.Name = &quot;합계_&quot; &amp; Format(Now, &quot;mmdd_hhnn&quot;)
+    firstFile = True
+    dstRow = 2
+
+    fileName = Dir(folderPath &amp; &quot;*.xls*&quot;)
+    Do While fileName &lt;&gt; &quot;&quot;
+        If fileName &lt;&gt; ThisWorkbook.Name And Left(fileName, 2) &lt;&gt; &quot;~$&quot; Then
+            Set wbSrc = Workbooks.Open(folderPath &amp; fileName, ReadOnly:=True)
+            Set wsSrc = wbSrc.Worksheets(1)
+            lastRow = wsSrc.Cells(wsSrc.Rows.Count, 1).End(xlUp).Row
+            lastCol = wsSrc.Cells(1, wsSrc.Columns.Count).End(xlToLeft).Column
+
+            &#x27; 첫 파일의 1행(제목)을 한 번만 복사
+            If firstFile Then
+                wsDst.Cells(1, 1).Value = &quot;파일&quot;
+                wsSrc.Range(wsSrc.Cells(1, 1), wsSrc.Cells(1, lastCol)).Copy wsDst.Cells(1, 2)
+                firstFile = False
+            End If
+
+            &#x27; 2행부터 끝까지 붙이고, 맨 앞 칸에 파일 이름 적기
+            If lastRow &gt;= 2 Then
+                wsSrc.Range(wsSrc.Cells(2, 1), wsSrc.Cells(lastRow, lastCol)).Copy wsDst.Cells(dstRow, 2)
+                wsDst.Range(wsDst.Cells(dstRow, 1), wsDst.Cells(dstRow + lastRow - 2, 1)).Value = fileName
+                dstRow = dstRow + lastRow - 1
+            End If
+            wbSrc.Close SaveChanges:=False
+        End If
+        fileName = Dir()
+    Loop
+
+    Application.ScreenUpdating = True
+    MsgBox &quot;합치기 끝: &quot; &amp; (dstRow - 2) &amp; &quot;행을 모았습니다.&quot;
+End Sub</code></pre><h2>2. 실행</h2><ol><li>엑셀로 돌아와 <code>Alt + F8</code> → <b>폴더_엑셀_합치기</b> → 실행.</li><li>합칠 파일이 든 폴더를 고르면 새 시트 ‘합계_날짜’가 생깁니다.</li><li>매번 쓰신다면 <b>삽입 → 도형</b>으로 버튼을 만들고, 도형을 오른쪽 클릭 → <b>매크로 지정</b>으로 연결해 두세요.</li></ol><h2>자주 막히는 곳</h2><ul><li><b>‘매크로를 사용할 수 없습니다’</b> — 파일 속성에서 ‘차단 해제’를 체크하거나, 보안 센터 → 매크로 설정에서 허용해야 합니다.</li><li><b>제목이 2행 이상이에요</b> — 코드의 <code>2</code>(시작 행)를 제목 아래 첫 행 번호로 바꾸세요.</li><li><b>첫 번째 시트가 아닌 다른 시트</b> — <code>Worksheets(1)</code>을 <code>Worksheets("매출")</code>처럼 시트 이름으로 바꾸세요.</li><li><b>A열이 비어 있는 행이 있어요</b> — 마지막 행을 A열 기준으로 찾습니다. 항상 채워지는 열 번호로 바꾸세요.</li><li><b>맥(Mac) 엑셀</b> — 폴더 선택 창이 다르게 동작할 수 있습니다. 이 경우 구글 시트로 옮기는 방법을 권합니다: <a href="google-sheets-sales-merge.html">여러 구글시트 매출 매일 합치기</a></li></ul>
+<div class="box">
+  <b>파일 양식이 제각각이라면</b>
+  <p>포스·쇼핑몰·배달앱마다 열 순서와 이름이 다른 파일을 하나로 맞추고, 합친 뒤 요약표와 그래프까지 매일 자동으로 만드는 일도 맡겨 주세요. 하시는 일을 적어 주시면 24시간 안에 가능 여부와 비용을 답장드려요. 진단은 무료입니다.</p>
+  <a class="cta" href="https://docs.google.com/forms/d/e/1FAIpQLScbTq-LpXFemzjN1Da3-dcDmLcslCSg85i9yWgTDTMX1wAHcA/viewform">무료 진단 신청</a>
+</div>
+
+<footer>(주)메이크세렌디 · 대표 박상현 · 사업자등록번호 602-81-70446 · <a href="../">AI 업무 자동화</a> · <a href="./">다른 가이드</a></footer>
+</div>
+</body>
+</html>

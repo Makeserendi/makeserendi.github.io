@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://makeserendi.github.io/</loc><lastmod>2026-12-03</lastmod></url>
-<url><loc>https://makeserendi.github.io/guides/google-sheets-sales-merge.html</loc><lastmod>2026-12-03</lastmod></url>
+<url><loc>https://makeserendi.github.io/guides/</loc><lastmod>2026-12-03</lastmod></url>
+<url><loc>https://makeserendi.github.io/guides/excel-merge-files-vba.html</loc><lastmod>2026-12-03</lastmod></url>
 <url><loc>https://makeserendi.github.io/guides/gmail-inquiry-auto-sort.html</loc><lastmod>2026-12-03</lastmod></url>
+<url><loc>https://makeserendi.github.io/guides/google-form-response-email-alert.html</loc><lastmod>2026-12-03</lastmod></url>
+<url><loc>https://makeserendi.github.io/guides/google-sheets-low-stock-alert.html</loc><lastmod>2026-12-03</lastmod></url>
 <url><loc>https://makeserendi.github.io/guides/google-sheets-quote-pdf.html</loc><lastmod>2026-12-03</lastmod></url>
+<url><loc>https://makeserendi.github.io/guides/google-sheets-sales-merge.html</loc><lastmod>2026-12-03</lastmod></url>
 </urlset>
