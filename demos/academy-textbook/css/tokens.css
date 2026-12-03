@@ -1,0 +1,164 @@
+/* 채택 DS — "교재 주문 안내문" (후보 Y 기반 + X 학부모 척도 · Z 밀도 구조)
+   이 파일이 값의 유일한 원천이다. CSS 변수만 둔다. 화면 CSS는 var(--…)만 쓴다.
+
+   :root                     총판 관리자(사무실 PC) 밀도. 본문 15, 누를 것 44, 표 행 54
+   [data-density="touch"]    학부모 휴대폰. 같은 이름이 터치 크기로 바뀐다 (본문 17, 누를 것 48, 결제 56, 총액 34)
+   [data-surface="dark"]     남색 · 어두운 면. 포커스 고리를 흰색으로 바꾼다
+   prefers-reduced-motion    회전 · 전환을 멈춘다 */
+:root {
+  /* ── 색: 바탕 · 면 ───────────────────────── */
+  --color-bg: #FAF8F2;               /* 아이보리 안내문 종이 */
+  --color-surface: #FFFFFF;          /* 카드 · 입력 · 표 · 인쇄물 */
+  --color-surface-sunken: #F0ECE1;   /* 표 머리 · 못 누름 */
+  --color-surface-inverse: #1B2A4A;  /* 남색 띠 · 토스트 */
+  --color-overlay: rgba(18, 26, 44, 0.92); /* 확대 뷰어 막 */
+
+  /* ── 색: 글자 3단계 ──────────────────────── */
+  --color-text-1: #1A1F2B;   /* 본문 · 금액 · 판매가 */
+  --color-text-2: #3E4554;   /* 설명 · 라벨 */
+  --color-text-3: #555C6A;   /* 보조 · 정가. 오목 면 위에서도 4.5 이상 */
+  --color-text-inverse: #FFFFFF;
+
+  /* ── 색: 경계 ────────────────────────────── */
+  --color-border: #D8D2C2;         /* 괘선 (장식) */
+  --color-border-strong: #827C6C;  /* 입력 · 버튼 · 인증번호 상자. 면 위 3:1 이상 */
+
+  /* ── 색: 주색 (남색 = 안내문 잉크 · 실행) ───── */
+  --color-primary: #1B2A4A;        /* 흰 글자 14.2:1 */
+  --color-primary-hover: #26396A;
+  --color-primary-press: #111B31;
+  --color-primary-soft: #E5E9F2;   /* 선택 면 · 선택된 행 */
+  --color-on-primary: #FFFFFF;
+
+  /* ── 색: 포커스 (밝은 파랑은 포커스에만 쓴다) ── */
+  --color-focus: #2B59C3;           /* 면 6.3 · 바탕 6.0 · 오목 5.4 · 선택 면 5.2 */
+  --color-focus-inverse: #FFFFFF;   /* 남색 · 어두운 면 */
+  --color-focus-danger: #1A1F2B;    /* 위험 버튼 위: 빨강 테두리와 휘도비 2.3 (파랑은 1.15) */
+  --focus-ring: var(--color-focus); /* 지금 면에서 쓸 고리. data-surface="dark"가 바꾼다 */
+
+  /* ── 색: 의미 (fg 글자 · fill 채움 · soft 옅은 면) ── */
+  --color-danger-fg: #A12C22;    --color-danger-fill: #A12C22;  --color-danger-soft: #F8E8E5;  --color-on-danger: #FFFFFF;
+  --color-warning-fg: #774700;   --color-warning-fill: #E9B44C; --color-warning-soft: #FAEFD6;
+  --color-success-fg: #2F6B2A;   --color-success-fill: #2F6B2A; --color-success-soft: #E6F0E4; --color-on-success: #FFFFFF;
+  --color-transit-fg: #00697A;   /* 청록 = 학원으로 가는 중. 초록(도착)과 색상 73° 차이 */
+
+  /* ── 색: 가격 (도서정가제) ───────────────── */
+  --color-price: var(--color-text-1);        /* 판매가는 검정 굵게 */
+  --color-discount: var(--color-danger-fg);  /* 할인율 % */
+  --color-list-price: var(--color-text-3);   /* 정가 취소선 */
+
+  /* ── 색: 주문 상태 — 칩은 색 + 모양 + 낱말 ── */
+  --status-paid-fg: var(--color-primary);          /* 결제 완료 · ● · 남색 테두리 */
+  --status-preparing-fg: var(--color-warning-fg);  /* 준비 중 · ○ · 갈색 테두리 */
+  --status-sent-fg: var(--color-transit-fg);       /* 학원으로 발송 · 발송 · ▶ · 청록 테두리 */
+  --status-arrived-fg: var(--color-on-success);    /* 학원 도착 · 배송 완료 · ✓ · 초록 꽉 찬 도장 */
+  --status-arrived-bg: var(--color-success-fill);
+  --status-refunded-fg: var(--color-text-2);       /* 환불 완료 · ⁄ · 회색 점선 */
+  --status-low-fg: var(--color-warning-fg);        /* 재고 적음 · △ */
+  --status-soldout-fg: var(--color-danger-fg);     /* 품절 · ■ */
+  --status-ok-fg: var(--color-success-fg);         /* 재고 있음 · ● */
+
+  /* ── 색: 견본 표지 · QR ──────────────────── */
+  --cover-1: #2E3F5C; --cover-2: #5B3A2A; --cover-3: #3E4A2C;
+  --color-qr-ink: #000000;   /* QR 모듈은 순검정 */
+  --color-qr-bg: #FFFFFF;    /* 조용한 여백 4모듈 포함 흰 바탕 */
+
+  /* ── 글꼴 (관리자 PC 6단계) ──────────────── */
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-numeric: tabular-nums;
+  --text-xs: 13px;   /* 표 머리 · 보조 */
+  --text-sm: 15px;   /* 관리자 본문 · 표 본문 */
+  --text-md: 17px;   /* 입력 · 소제목 */
+  --text-lg: 20px;   /* 판매가 · 카드 제목 */
+  --text-xl: 24px;   /* 화면 제목 · 처리할 일 숫자 */
+  --text-2xl: 28px;  /* 합계 */
+  --leading-tight: 1.3;
+  --leading-body: 1.55;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+  --tracking-code: 0.4em;   /* 인증번호 자리 간격 */
+  --tracking-label: 0.08em; /* 안내문 머리 낱말 */
+
+  /* ── 간격 8단계 ─────────────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 48px;
+
+  /* ── 선 ─────────────────────────────────── */
+  --line: 1px;
+  --line-strong: 2px;   /* 입력 · 인증번호 상자 · 도장 표식 */
+  --line-double: 3px;   /* 안내문 이중 괘선 · 선택 탭 밑줄 */
+  --line-bar: 4px;      /* 처리할 일 띠 · 다음 일 줄 왼쪽 막대 */
+  --line-cut: 2px;      /* QR 안내문 자르는 선(점선) */
+  --focus-width: 3px;
+  --focus-offset: 2px;
+
+  /* ── 모서리 · 그림자 ─────────────────────── */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;   /* 회전 표시 · 점 표식만 */
+  --shadow-2: 0 10px 28px rgba(26, 31, 43, 0.2);  /* 토스트 · 뷰어만 */
+
+  /* ── 크기: 터치 · 아이콘 · 표 ─────────────── */
+  --touch-min: 44px;      /* 관리자: 누를 수 있는 모든 것 */
+  --touch-major: 48px;    /* 관리자: 일괄 변경 · 저장 */
+  --table-row: 54px;      /* 관리자 표 한 행 (52–56) */
+  --icon-sm: 16px;
+  --icon-md: 24px;
+  --mark: 8px;            /* 칩 안 모양 표식 */
+  --chevron: 6px;         /* 셀렉트 화살표 한 변 */
+  --chevron-inset: 16px;  /* 셀렉트 오른쪽 끝에서 화살표까지 */
+  --stepper-out: 40px;    /* 수량 숫자 칸 */
+  --code-h: 64px;         /* 인증번호 상자 높이 */
+  --cover-w: 48px;
+  --cover-h: 66px;
+  --qr-size: 240px;       /* 흰 여백 4모듈 포함, 220 이상 */
+
+  /* ── 배치 ───────────────────────────────── */
+  --layout-max: 1200px;
+  --layout-phone: 390px;
+  --layout-form: 560px;
+  --layout-table-min: 960px;   /* 이 폭 아래에서는 표 칸 안에서만 가로로 민다 */
+  --layout-state-table: 720px; /* 상태 견본 표 */
+  --layout-select-min: 160px;  /* 일괄 변경 셀렉트 */
+  --layout-swatch: 168px;      /* 색 견본 칸 */
+  --layout-toast: 400px;
+  --layout-sheet: 720px;       /* 배부 명단 인쇄 시트 (A4 세로 본문 폭) */
+
+  /* ── 움직임 ─────────────────────────────── */
+  --dur-fast: 120ms;   /* 누름 · 호버 · 상태 바뀜 */
+  --dur-spin: 900ms;   /* 회전 한 바퀴 */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* 학부모 휴대폰: 같은 이름, 터치 크기 (X 척도). 색은 그대로. */
+[data-density="touch"] {
+  --text-xs: 13px;
+  --text-sm: 15px;   /* 판매자 줄 · 보조 본문 */
+  --text-md: 17px;   /* 학부모 본문 · 입력 */
+  --text-lg: 20px;   /* 판매가 · 교재명 */
+  --text-xl: 26px;   /* 학원 이름 · 인증번호 */
+  --text-2xl: 34px;  /* 총 결제금액 · 주문번호 */
+  --touch-min: 48px;   /* 한 손 엄지: 모든 누를 것 */
+  --touch-major: 56px; /* 결제하기 · 모두 담기 · 주문하기 */
+  --icon-md: 24px;
+  --cover-w: 64px;
+  --cover-h: 88px;
+  --stepper-out: 44px;
+}
+
+/* 남색 · 어두운 면 위: 흰 고리 */
+[data-surface="dark"] {
+  --focus-ring: var(--color-focus-inverse);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur-spin: 0ms; }
+}
