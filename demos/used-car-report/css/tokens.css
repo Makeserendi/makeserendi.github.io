@@ -1,0 +1,182 @@
+/* 채택 DS — "햇빛 아래 한 손" (후보 Y 기반 + X 리포트 순서 · Z 발행 줄과 지금 부위 테두리)
+   이 파일이 유일한 값의 원천이다. CSS 변수 선언만 둔다. 화면 CSS는 var(--…)만 쓴다.
+
+   :root                        고객 리포트(카카오톡 안 브라우저) 기준. 공통 값
+   [data-scope="inspector"]     검수 직원 현장 입력. 같은 이름이 현장 값으로 바뀐다 (터치 56+, 주 64, 선 2px, 흰 바탕)
+                                현장 노랑 --field-now 는 이 범위 안에서만 정의된다 (밖에서는 값이 없다)
+   [data-density="desk"]        관리자 PC 표만 한 단계 촘촘하게 (색은 그대로, 노랑 없음)
+   [data-surface="dark"]        먹색 면 · 확대 막. 포커스 고리를 흰색으로
+   prefers-reduced-motion       전환 0, 회전 멈춤 */
+:root {
+  /* ── 원색 3개 (같은 값을 두 이름에 적지 않도록 여기서 한 번만 적고, 아래 의미 이름이 참조한다) ── */
+  --palette-white: #FFFFFF;
+  --palette-ink: #0A0C0F;
+  --palette-red: #9A001C;
+
+  /* ── 색: 바탕 · 면 ── */
+  --color-bg: #F4F5F7;              /* 리포트 바탕. 흰 카드가 한 주제씩 놓인다 */
+  --color-surface: var(--palette-white);
+  --color-surface-sunken: #ECEEF1;  /* 고지 · 오목 칸 · 못 누름 · 사진 자리 */
+  --color-surface-inverse: var(--palette-ink); /* 토스트 · 확대 뷰어 막대 */
+  --color-overlay: rgba(10, 12, 15, 0.94);
+
+  /* ── 색: 글자 3단계 (모두 흰 면 · 바탕 · 오목 면에서 7:1 이상) ── */
+  --color-text-1: var(--palette-ink);   /* 흰 면 19.6:1 */
+  --color-text-2: #2B3038;   /* 흰 면 13.4:1 */
+  --color-text-3: #464C55;   /* 오목 면 7.5:1 */
+  --color-text-inverse: var(--palette-white);
+
+  /* ── 색: 경계 ── */
+  --color-border: #C9CDD3;          /* 카드를 나누는 선 (장식) */
+  --color-border-strong: #4A515B;   /* 입력 · 버튼 테두리. 흰 면 8.2:1 */
+
+  /* ── 색: 주색 = 먹색 하나 (점수 숫자 · 주 버튼). 누를 수 있는 글자 = 링크 파랑 ── */
+  --color-primary: var(--color-text-1);
+  --color-primary-hover: var(--color-text-2);
+  --color-primary-pressed: #000000;
+  --color-on-primary: var(--color-text-inverse);
+  --color-link: #0046B0;            /* 흰 면 8.4:1. 점수 숫자에는 쓰지 않는다 */
+
+  /* ── 색: 포커스 (파랑 고리. 먹색 면 위에서는 흰색 — 노랑은 "지금" 전용이라 쓰지 않는다) ── */
+  --color-focus: #0057D9;
+  --color-focus-inverse: var(--palette-white);
+  --focus-ring: var(--color-focus);
+
+  /* ── 색: 의미 (fg 글자 · fill 채움 · soft 옅은 면 · edge 테두리). fg는 soft 위 7:1 이상 ── */
+  --color-danger-fg: var(--palette-red);       /* on soft 7.4:1 */
+  --color-danger-fill: var(--palette-red);
+  --color-danger-soft: #FDE7EA;
+  --color-on-danger: var(--palette-white);
+  --color-warning-fg: #7A3E00;      /* on soft 7.4:1 */
+  --color-warning-fill: #FF9F1A;
+  --color-warning-soft: #FFF0DB;
+  --color-warning-edge: #A85A00;
+  --color-on-warning: var(--color-text-1);
+  --color-success-fg: #08592B;      /* on soft 7.4:1 */
+  --color-success-soft: #E3F4E9;
+  --color-info-fg: var(--color-link);
+  --color-info-soft: #E5EEFC;
+
+  /* ── 색: 판금 · 도막 부위 4상태. 색 + 기호 + 낱말 (기호: 정상 빈 원 · 도장 반쪽 네모 · 판금 마름모 · 교환 위아래 화살표) ── */
+  --panel-ok-fill: var(--color-surface);       --panel-ok-fg: var(--color-text-1);
+  --panel-paint-fill: #B8DDEE;                  --panel-paint-fg: var(--color-text-1);   /* 하늘색: 노랑 · 주황과 멀다 */
+  --panel-sheet-fill: var(--color-warning-fill); --panel-sheet-fg: var(--color-text-1);  /* 주황 9.6:1 */
+  --panel-replace-fill: var(--color-danger-fill); --panel-replace-fg: var(--color-on-danger);
+  --panel-edge: #6B717B;            /* 부위 경계 1px, 흰 면 4.9:1 */
+  --panel-current: var(--color-text-1); /* 지금 · 고른 부위: 색이 아니라 굵기(3px) + "지금" 낱말 */
+  --panel-glass: var(--color-border);
+  --panel-tyre: var(--color-text-2);
+
+  /* ── 색: 점검 항목 · 발송 · 주소 상태 (글자 / 면) ── */
+  --item-ok-fg: var(--color-success-fg);   --item-ok-bg: var(--color-success-soft);
+  --item-warn-fg: var(--color-warning-fg); --item-warn-bg: var(--color-warning-soft);
+  --item-bad-fg: var(--color-danger-fg);   --item-bad-bg: var(--color-danger-soft);
+  --send-delivered-fg: var(--color-success-fg); --send-delivered-bg: var(--color-success-soft);
+  --send-sms-fg: var(--color-info-fg);          --send-sms-bg: var(--color-info-soft);
+  --send-failed-fg: var(--color-danger-fg);     --send-failed-bg: var(--color-danger-soft);
+  --url-waiting-fg: var(--color-warning-fg);    --url-waiting-bg: var(--color-warning-soft);
+  --url-live-fg: var(--color-success-fg);       --url-live-bg: var(--color-success-soft);
+  --url-stopped-fg: var(--color-text-2);        --url-stopped-bg: var(--color-surface-sunken);
+
+  /* ── 사진 자리 (실제 사진만. 회색 실루엣 금지) ── */
+  --photo-hero-ratio: 16 / 9;       /* 대표 사진: 앞 3/4 각도, 차가 가로 70~85% */
+  --photo-thumb-ratio: 4 / 3;       /* 부위 사진 */
+  --photo-mask: var(--color-text-2); /* 번호판 · 엠블럼 가림 막대 (올릴 때 사진에 굽는다) */
+  --photo-guide: var(--color-border-strong); /* 빈 자리의 촬영 안내선 */
+
+  /* ── 글꼴 (6단계) ── */
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --text-xs: 15px;      /* 최소 글자 (검수자 줄 포함) */
+  --text-sm: 17px;      /* 본문 · 버튼 */
+  --text-md: 20px;      /* 판정 문장 · 카드 제목 */
+  --text-lg: 24px;      /* 차 이름 · 화면 제목 */
+  --text-xl: 34px;      /* 큰 숫자칸 */
+  --text-display: 56px; /* 종합 점수 (먹색) */
+  --leading-tight: 1.25;
+  --leading-body: 1.5;
+  --weight-regular: 500;   /* 햇빛에서 얇은 글자는 사라진다 */
+  --weight-medium: 600;
+  --weight-bold: 700;
+
+  /* ── 간격 (4의 배수 8단계) ── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* ── 선 · 포커스 ── */
+  --line: 1px;
+  --line-strong: 2px;
+  --line-current: 3px;   /* 지금 부위 · 고른 부위 · 지금 단계 */
+  --line-heavy: 4px;     /* 고른 항목 · 경고 줄 왼쪽 */
+  --line-control: 1px;   /* 입력 · 보조 버튼 테두리 (현장 2px) */
+  --line-card: 1px;      /* 카드 테두리 (현장 2px) */
+  --focus-width: 3px;
+  --focus-offset: 2px;
+
+  /* ── 모서리 3단계 · 그림자 3단계 ── */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-1: 0 1px 2px rgba(10, 12, 15, 0.08);
+  --shadow-2: 0 -4px 16px rgba(10, 12, 15, 0.16);   /* 아래 고정 「다음」 막대 */
+  --shadow-press: inset 0 3px 0 rgba(0, 0, 0, 0.35); /* 누름: 위 안쪽 그림자 + 한 칸 내려감 */
+  --press-shift: 1px;
+
+  /* ── 움직임 ── */
+  --dur-fast: 80ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --dur-loop: 1000ms;   /* 회전 표시 한 바퀴 */
+  --motion-repeat: infinite;
+
+  /* ── 크기: 터치 · 아이콘 ── */
+  --touch-min: 48px;    /* 리포트에서 누를 것 */
+  --touch-major: 56px;
+  --icon-sm: 20px;
+  --icon-md: 28px;
+  --mark: 14px;         /* 칩 · 범례 기호 */
+  --thumb: 96px;
+
+  /* ── 배치 ── */
+  --layout-max: 1200px;
+  --layout-phone: 390px;
+  --layout-form: 560px;
+  --layout-label: 112px;
+  --layout-card-min: 264px;  /* 카드 격자 한 칸 최소 (320 폭에서 한 줄로 접힘) */
+  --diagram-w: 320px;        /* 차체 그림 viewBox 폭 = 실제 폭 (글자 확대 없음) */
+  --phone-screen-h: 720px;   /* 직원 견본 화면 높이 (「다음」 고정 확인용) */
+  --viewer-h: 360px;
+}
+
+/* 검수 직원 현장 입력: 같은 이름, 현장 값. 색 이름은 같고 바탕만 흰색 */
+[data-scope="inspector"] {
+  --color-bg: var(--palette-white);
+  --field-now: #FFD400;               /* 지금 단계 · 지금 부위 이름 바탕. 먹 글자 13.7:1. 이 범위 밖에는 없다 */
+  --field-on-now: var(--color-text-1);
+  --text-display: 40px;               /* 지금 부위 이름 = 화면에서 가장 큰 글자 (숫자칸 34보다 큼) */
+  --touch-min: 56px;
+  --touch-major: 64px;
+  --line-control: 2px;
+  --line-card: 2px;
+  --focus-width: 4px;
+}
+
+/* 관리자 PC 표: 한 단계 촘촘하게. 노랑 · 큰 점수 없음 */
+[data-density="desk"] {
+  --text-xs: 13px;
+  --text-sm: 15px;
+  --text-md: 17px;
+  --touch-min: 44px;
+  --touch-major: 48px;
+  --weight-regular: 400;
+}
+
+[data-surface="dark"] { --focus-ring: var(--color-focus-inverse); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --motion-repeat: 0; --press-shift: 0px; }
+}

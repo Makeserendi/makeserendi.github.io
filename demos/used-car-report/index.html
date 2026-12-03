@@ -3,28 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
 <title>중고차 검수 리포트 · 제안용 시제품</title>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<meta name="description" content="제안용 시제품: 직원 휴대폰 입력, 관리자 발급, 고객 리포트">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<div class="demo-bar" role="note">
-  <b>제안용 시제품 · 가짜 데이터로 동작합니다</b>
-  <nav class="sw" id="role-switch" aria-label="화면 바꾸기">
-    <a href="#/" data-role="intro">처음</a>
-    <a href="#/staff" data-role="staff">직원</a>
-    <a href="#/admin" data-role="admin">관리자</a>
-    <a href="#/customer" data-role="customer">고객 리포트</a>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.5L22 20H2z"/><path d="M12 10v4.5M12 17.2v.3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.3"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="mk-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="mk-paint" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 14L14 2V14z" fill="currentColor"/></symbol>
+  <symbol id="mk-sheet" viewBox="0 0 16 16"><path d="M8 0.5L15.5 8 8 15.5 0.5 8z" fill="currentColor"/></symbol>
+  <symbol id="mk-replace" viewBox="0 0 16 16"><path d="M4.5 1.5v12M1.5 10.5l3 3 3-3M11.5 14.5v-12M8.5 5.5l3-3 3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="mk-check" viewBox="0 0 16 16"><path d="M2.5 8.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="mk-tri" viewBox="0 0 16 16"><path d="M8 1L15.5 14.5H0.5z" fill="currentColor"/></symbol>
+  <symbol id="mk-x" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+  <symbol id="mk-sms" viewBox="0 0 16 16"><path d="M1.5 2.5h13v8.5H6l-4.5 3.5z" fill="currentColor"/></symbol>
+  <symbol id="mk-wait" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 4.5V8l2.5 1.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="mk-live" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="currentColor"/></symbol>
+  <symbol id="mk-stop" viewBox="0 0 16 16"><rect x="1" y="6" width="14" height="4" rx="1" fill="currentColor"/></symbol>
+  <symbol id="mk-draft" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 2a6 6 0 010 12z" fill="currentColor"/></symbol>
+  <symbol id="mk-now" viewBox="0 0 16 16"><path d="M3 1.5L14.5 8 3 14.5z" fill="currentColor"/></symbol>
+</svg>
+<header class="band" data-surface="dark">
+  <p class="band-t">제안용 시제품 · 가짜 데이터로 동작합니다</p>
+  <nav class="band-nav" aria-label="화면">
+    <a href="#/" data-nav="home">함께 보기</a>
+    <a href="#/staff" data-nav="staff">직원 입력</a>
+    <a href="#/admin" data-nav="admin">관리자</a>
+    <a href="#/" data-nav="report">고객 리포트</a>
   </nav>
-</div>
-<div id="app"></div>
-<noscript><p style="padding:20px">이 시제품은 자바스크립트를 켜야 볼 수 있어요.</p></noscript>
+  <div class="band-acts">
+    <button type="button" class="btn btn-on-dark" data-testid="review-map-open" data-act="review-open">검토 항목</button>
+  </div>
+  <div id="toast" class="toast-wrap" role="status" aria-live="polite"></div>
+</header>
+<div id="tour-root"></div>
+<main id="app" tabindex="-1"></main>
+<div id="layer"></div>
 <script src="js/data.js"></script>
-<script src="js/store.js"></script>
-<script src="js/score.js"></script>
-<script src="js/art.js"></script>
+<script src="js/core.js"></script>
+<script src="js/views.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
