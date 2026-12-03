@@ -667,9 +667,11 @@
     }).sort(function (x, y) { return x.pay.at < y.pay.at ? 1 : -1; });
     var paidSum = 0, refSum = 0;
     list.forEach(function (o) { if (o.pay.status === 'refunded') refSum += o.total; else paidSum += o.total; });
+    var today = new Date().toDateString(), todaySum = 0;
+    list.forEach(function (o) { if (o.pay.status === 'paid' && new Date(o.pay.at).toDateString() === today) todaySum += o.total; });
     var h = '<h1>결제 내역</h1><p class="lead">학부모 문의가 오면 이름이나 주문번호로 결제 수단·승인번호·환불 여부를 바로 확인해요.</p>' +
       '<div class="stats"><div class="stat"><span>결제 건수</span><b>' + list.length + '건</b></div><div class="stat"><span>결제 완료 금액</span><b class="won">' + won(paidSum) + '</b></div>' +
-      '<div class="stat"><span>환불 금액</span><b class="won">' + won(refSum) + '</b></div><div class="stat"><span>남은 매출</span><b class="won">' + won(paidSum) + '</b></div></div>' +
+      '<div class="stat"><span>환불 금액</span><b class="won">' + won(refSum) + '</b></div><div class="stat"><span>오늘 결제</span><b class="won">' + won(todaySum) + '</b></div></div>' +
       '<div class="toolbar"><select class="i" data-chg="f-acad">' + acadOptions(f.acad) + '</select>' +
       '<select class="i" data-chg="f-pst"><option value="">전체 상태</option><option value="paid"' + (f.payStatus === 'paid' ? ' selected' : '') + '>결제 완료</option><option value="refunded"' + (f.payStatus === 'refunded' ? ' selected' : '') + '>환불 완료</option></select>' +
       '<select class="i" data-chg="f-pm"><option value="">전체 결제 수단</option>' + Object.keys(METHOD).map(function (k) { return '<option value="' + k + '"' + (f.payMethod === k ? ' selected' : '') + '>' + METHOD[k] + '</option>'; }).join('') + '</select></div>' +
@@ -693,7 +695,7 @@
 
   function viewAdmAcademies() {
     var e = ui.adm.acadErr || '';
-    var h = '<h1>학원 관리</h1><p class="lead">학원을 등록하면 그 학원 전용 주문 주소와 QR이 바로 만들어져요. 학원은 QR 안내문을 붙이거나 링크를 문자·카카오톡으로 보내기만 하면 돼요.</p>' +
+    var h = '<h1>학원 관리</h1><p class="lead">학원을 등록하면 그 학원 전용 주문 주소와 QR이 바로 만들어져요. 학원은 QR 안내문을 붙이거나 링크를 학원 단톡방이나 문자로 보내기만 하면 돼요.</p>' +
       '<form class="card" data-form="acad" novalidate style="margin-bottom:16px"><div class="form-row">' +
       '<label class="f"><span>학원 이름</span><input class="i" id="n-name" name="name" placeholder="예: 별빛과학학원"></label>' +
       '<label class="f"><span>지역</span><input class="i" id="n-area" name="area" placeholder="예: 역삼동"></label>' +
@@ -976,7 +978,7 @@
     },
     copy: function (el) {
       var url = shopUrl(el.dataset.a);
-      var ok = function () { toast('주문 링크를 복사했어요. 문자나 카카오톡에 붙여 넣으면 돼요.'); };
+      var ok = function () { toast('주문 링크를 복사했어요. 문자나 단톡방에 붙여 넣으면 돼요.'); };
       if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(ok, function () { toast('복사하지 못했어요. 브라우저 권한을 확인해 주세요.'); });
       else {
         var ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select();

@@ -17,6 +17,7 @@ a{color:inherit}
 .demo-bar .sw{display:flex;gap:2px;background:#353b4c;border-radius:999px;padding:2px;flex-shrink:0}
 .demo-bar .sw a{color:#cfd5e2;text-decoration:none;padding:3px 10px;border-radius:999px;font-size:12px;white-space:nowrap}
 .demo-bar .sw a.on{background:#fff;color:#1d2230;font-weight:700}
+@media(max-width:440px){:root{--banner:44px}.demo-bar b{white-space:normal;line-height:1.25;font-size:12px}.demo-bar .sw a{padding:3px 8px}}
 
 /* 공통 */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
