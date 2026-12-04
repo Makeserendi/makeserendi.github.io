@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="AI로 만든 앱을 출시하거나 결제를 붙이기 전에, 공식 문서와 법령이 직접 경고하는 것만 확인하는 무료 점검표. 가입 없음, 요청 없음.">
+<title>AI로 만든 앱, 출시·결제 전 셀프 점검표</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/data.js" defer></script>
+<script src="js/scan.js" defer></script>
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-problem" viewBox="0 0 24 24"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z" fill="currentColor"/><path class="cut" d="M12 6.5v7M12 16.6v.8" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 2.5 22.5 21h-21z" fill="currentColor"/><path class="cut-w" d="M12 9v5.5M12 17.3v.6" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path class="cut" d="M12 11v6M12 7.2v.6" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-unknown" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9.3 9.3a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.9v.4M12 17.2v.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-na" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 12h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3 3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 16V5a2 2 0 0 1 2-2h8" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <button type="button" class="brand" id="go-home">출시 전 셀프 점검표</button>
+    <button type="button" class="btn btn-secondary btn-sm" data-testid="lc-scan-open"><svg class="icon-sm" aria-hidden="true"><use href="#i-lock"/></svg>코드 검사</button>
+  </div>
+</header>
+
+<main class="page" id="main">
+
+  <!-- 첫 화면 -->
+  <section class="view" id="view-home" aria-labelledby="h-home">
+    <div class="hero" data-testid="lc-hero">
+      <h1 id="h-home" tabindex="-1">AI로 만든 앱, 출시·결제 전 셀프 점검표</h1>
+      <p class="sub">공식 문서와 법령이 직접 경고하는 것만 골랐습니다. 한국에서 돈 받을 때 막히는 곳까지.</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" data-testid="lc-start">내 서비스 점검 시작 · 질문 3개</button>
+      <button type="button" class="btn btn-secondary" data-testid="lc-demo-scan">예시 코드로 비밀 키 검사 보기</button>
+    </div>
+    <p class="lockline" data-testid="lc-privacy-note"><svg class="icon-sm" aria-hidden="true"><use href="#i-lock"/></svg><span>글꼴 외에는 아무 데도 요청을 보내지 않습니다 · 가입 없음. 직접 확인: F12 → Network 탭을 연 채로 써 보세요.</span></p>
+    <ol class="flow" aria-label="이렇게 진행돼요">
+      <li>질문 셋</li>
+      <li>내 카드만, 한 장씩</li>
+      <li>물을 문장 복사</li>
+    </ol>
+    <div class="diff">
+      <div><b>한국에서 돈 받을 때</b><p>통신판매업 신고·표시, PG 카드사 심사 화면, 광고 문자 규칙.</p></div>
+      <div><b>브라우저 안 키 검사</b><p>붙여 넣은 코드에서 비밀 키를 찾아요. 이 페이지는 어디에도 요청을 보내지 못하게 잠겨 있어요.</p></div>
+    </div>
+
+    <div class="evidence">
+      <div class="evidence-h"><span>이 페이지가 하는 요청</span><span>글꼴 외 0건</span></div>
+      <dl>
+        <dt>보내는 곳</dt><dd>없어요. 페이지가 <code>connect-src 'none'</code>으로 잠겨 있어요.</dd>
+        <dt>받아 오는 것</dt><dd>글꼴 파일만 cdn.jsdelivr.net에서 받아요.</dd>
+        <dt>저장하는 것</dt><dd>질문 답과 카드 답만 이 브라우저에 저장해요. 붙여 넣은 코드와 주소는 저장하지 않아요.</dd>
+        <dt>직접 확인</dt><dd>F12 → Network 탭을 연 채로 검사를 돌려 보세요. 코드는 압축하지 않아 소스 보기로 전부 읽을 수 있어요.</dd>
+      </dl>
+    </div>
+
+    <details class="preview">
+      <summary>점검 카드 14장 미리보기 <span class="muted">· 제목만</span></summary>
+      <div id="preview-list"></div>
+    </details>
+  </section>
+
+  <!-- 질문 셋, 한 장씩 -->
+  <section class="view" id="view-q" hidden aria-labelledby="h-q">
+    <h2 class="sr" id="h-q" tabindex="-1">질문</h2>
+    <div class="surface qbox" data-testid="lc-questions">
+      <div class="progress"><span data-testid="lc-q-progress" id="q-progress">1/3</span><span class="bar" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-label="질문 진행" id="q-bar"><i class="w1" id="q-bar-fill"></i></span></div>
+
+      <fieldset class="q" id="q1">
+        <legend tabindex="-1">무엇으로 만들었나요?</legend>
+        <p class="q-hint">여러 개 골라도 돼요. 모르면 "모름"을 고르세요.</p>
+        <div class="opts">
+          <label class="opt"><input type="checkbox" name="tool" value="supabase" data-testid="lc-q-tool-supabase"><span>Supabase<small>데이터베이스 · 로그인</small></span></label>
+          <label class="opt"><input type="checkbox" name="tool" value="firebase" data-testid="lc-q-tool-firebase"><span>Firebase<small>Firestore · Realtime Database</small></span></label>
+          <label class="opt"><input type="checkbox" name="tool" value="lovable" data-testid="lc-q-tool-lovable"><span>Lovable</span></label>
+          <label class="opt"><input type="checkbox" name="tool" value="vercel" data-testid="lc-q-tool-vercel"><span>Vercel에 올림</span></label>
+          <label class="opt"><input type="checkbox" name="tool" value="codegen" data-testid="lc-q-tool-codegen"><span>Bolt · Cursor · ChatGPT 등으로 코드를 받음</span></label>
+          <label class="opt"><input type="checkbox" name="tool" value="unknown" data-testid="lc-q-tool-unknown"><span>모름</span></label>
+        </div>
+        <details class="url" id="url-box" open>
+          <summary>주소로 미리 채우기 <span class="muted">(선택)</span></summary>
+          <div class="field">
+            <label for="url-input">내 서비스 주소</label>
+            <div class="field-row"><input id="url-input" class="input" inputmode="url" autocomplete="off" spellcheck="false" placeholder="my-app.lovable.app" data-testid="lc-url-input"><button type="button" class="btn btn-secondary" data-testid="lc-url-read">읽기</button></div>
+            <p class="note">주소 글자만 읽어요. 이 주소로 요청을 보내지 않고 저장하지도 않아요.</p>
+            <div class="suggest" data-testid="lc-url-result" aria-live="polite" id="url-result"></div>
+          </div>
+        </details>
+      </fieldset>
+
+      <fieldset class="q" id="q2" hidden>
+        <legend tabindex="-1">결제를 받나요?</legend>
+        <p class="q-hint">하나만 고르세요.</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="pay" value="none" data-testid="lc-q-pay-none"><span>아직 없음</span></label>
+          <label class="opt"><input type="radio" name="pay" value="toss" data-testid="lc-q-pay-toss"><span>토스페이먼츠</span></label>
+          <label class="opt"><input type="radio" name="pay" value="stripe" data-testid="lc-q-pay-stripe"><span>Stripe</span></label>
+          <label class="opt"><input type="radio" name="pay" value="other" data-testid="lc-q-pay-other"><span>그 밖의 PG · 모름</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q" id="q3" hidden>
+        <legend tabindex="-1">한국에서 소비자에게 돈을 받고 파나요?</legend>
+        <p class="q-hint">곧 팔 예정이어도 "예"를 고르세요.</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="sell" value="yes" data-testid="lc-q-sell-kr-yes"><span>예</span></label>
+          <label class="opt"><input type="radio" name="sell" value="no" data-testid="lc-q-sell-kr-no"><span>아니오</span></label>
+        </div>
+      </fieldset>
+
+      <p class="q-err" id="q-err" aria-live="polite"></p>
+      <div class="q-foot"><button type="button" class="btn btn-secondary" id="q-back">처음으로</button><button type="button" class="btn btn-primary" data-testid="lc-q-next" id="q-next">다음</button></div>
+    </div>
+  </section>
+
+  <!-- 내 카드 -->
+  <section class="view" id="view-cards" hidden aria-labelledby="h-cards">
+    <div class="cards-head">
+      <h2 id="h-cards" tabindex="-1">해당하는 카드</h2>
+      <p class="note" id="cards-why">질문 답 기준으로 골랐어요. 한 장씩 열어 확인하고 답을 골라 주세요.</p>
+      <button type="button" class="btn btn-quiet" id="cards-requestion">질문 다시 고르기</button>
+    </div>
+    <div class="cards-progress" data-testid="lc-cards-progress" aria-live="polite"><span id="cards-progress-text"></span><span class="bar" aria-hidden="true"><i id="cards-progress-fill"></i></span></div>
+    <div id="card-groups"></div>
+
+    <article class="card optional" aria-labelledby="h-opt-scan" id="opt-scan">
+      <div class="tags"><span class="chip chip-group">선택</span></div>
+      <h3 id="h-opt-scan"><button type="button" class="card-toggle" aria-expanded="false" aria-controls="opt-scan-body" id="opt-scan-toggle"><span>붙여 넣은 코드에서 비밀 키 찾기</span><svg class="icon chev" aria-hidden="true"><use href="#i-chev"/></svg></button></h3>
+      <p class="lede">내 사이트 코드를 붙여 넣으면 이 탭 안에서만 찾아요. 빨강이 나오면 「비밀 키」 카드의 답이 돼요.</p>
+      <div class="card-body" id="opt-scan-body" hidden></div>
+    </article>
+
+    <div class="cards-foot">
+      <button type="button" class="btn btn-secondary" data-testid="lc-show-result">결과 보기</button>
+      <p class="note">답 안 한 카드가 있어도 볼 수 있어요. 결과에 "답 안 함"으로 남아요.</p>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section class="view" id="view-result" hidden aria-labelledby="h-result">
+    <div data-testid="lc-result" id="result"></div>
+  </section>
+
+  <!-- 코드 검사 (첫 화면에서 연 경우) -->
+  <section class="view" id="view-scan" hidden aria-labelledby="h-scan">
+    <button type="button" class="btn btn-quiet back" id="scan-back"><svg class="icon-sm" aria-hidden="true"><use href="#i-back"/></svg>돌아가기</button>
+    <h2 id="h-scan" tabindex="-1">코드 검사</h2>
+    <p class="note">선택 단계예요. 붙여 넣은 코드에서 비밀 키 모양을 찾아요.</p>
+    <div id="scan-slot"></div>
+  </section>
+
+  <!-- 코드 검사 판 (한 벌만 두고, 카드 화면 끝 · 검사 화면 사이를 옮겨 다닌다) -->
+  <div class="scan" id="scan-panel">
+    <div class="code">
+      <div class="code-h" data-surface="inverse" data-testid="lc-scan-privacy">
+        <b><svg class="icon-sm" aria-hidden="true"><use href="#i-lock"/></svg>브라우저 밖으로 보내지 않음</b>
+        <span>내 서비스 점검용입니다. 붙여 넣은 코드는 저장하지 않습니다(새로고침하면 사라져요). 직접 확인: F12 → Network 탭을 연 채로 검사해 보세요.</span>
+      </div>
+      <div class="banner info mobile-only"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><p>휴대폰 폭에서는 코드 넣는 칸을 접어 두었어요. PC에서 하세요. 예시 검사 결과는 아래에서 볼 수 있어요.</p></div>
+      <details class="scan-fold" id="scan-fold">
+        <summary>코드 넣는 칸</summary>
+        <ol class="howto" data-testid="lc-scan-howto" aria-label="코드 꺼내 오는 길">
+          <li>내 사이트에서 <b>Ctrl+U</b>(맥은 Option+Cmd+U) → Ctrl+A → Ctrl+C → 아래에 붙여넣기. 그 안의 스크립트 파일 주소를 목록으로 뽑아 드려요.</li>
+          <li>크롬 "다른 이름으로 저장 → <b>웹페이지, 전체</b>" → 생긴 폴더를 끌어 놓기</li>
+          <li><b>dist · build</b> 폴더가 있으면 그 폴더를 끌어 놓기</li>
+        </ol>
+        <label for="scan-text" class="sr">코드 붙여넣기</label>
+        <textarea id="scan-text" class="paste" spellcheck="false" autocomplete="off" placeholder="여기에 붙여 넣으세요. 검사는 이 탭 안에서만 돌아요." data-testid="lc-scan-text"></textarea>
+        <div class="drop" data-testid="lc-scan-drop" id="scan-drop">
+          <p>파일 · 폴더를 여기로 끌어 놓기 · .js .mjs .html .map .json .txt · 합계 30MB까지</p>
+          <div class="drop-btns">
+            <button type="button" class="btn btn-quiet" id="pick-files">파일 고르기</button>
+            <button type="button" class="btn btn-quiet" id="pick-folder">폴더 고르기</button>
+          </div>
+          <input type="file" id="file-input" class="sr" multiple accept=".js,.mjs,.html,.htm,.map,.json,.txt" tabindex="-1">
+          <input type="file" id="folder-input" class="sr" multiple webkitdirectory tabindex="-1">
+          <div class="drop-msg" id="drop-msg" aria-live="polite"></div>
+        </div>
+        <div class="code-f"><button type="button" class="btn btn-secondary" data-testid="lc-scan-clear">지우기</button><button type="button" class="btn btn-primary" data-testid="lc-scan-run">검사</button></div>
+      </details>
+    </div>
+    <div class="scan-status" id="scan-status" role="status"></div>
+    <div class="scan-results" id="scan-results"></div>
+    <p class="caveat" data-testid="lc-scan-caveat">찾지 못했다고 안전하다는 뜻은 아닙니다. 붙여 넣은 코드만 봤습니다.</p>
+    <div id="scan-scripts"></div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <p data-testid="lc-disclaimer">법률 자문이 아닙니다. 공식 문서와 법령 안내를 2026-12-04에 확인해 옮겼습니다. 바뀐 곳을 알려 주시면 고칩니다.</p>
+    <p data-testid="lc-maker">만든 곳: 메이크세렌디 — 결제·알림 연동을 만들고 운영합니다. <a href="https://makeserendi.github.io/" target="_blank" rel="noopener noreferrer">작업물 보기</a></p>
+    <details class="sources">
+      <summary>출처 전체 37개 <span class="muted">· 확인일 2026-12-04</span></summary>
+      <ol data-testid="lc-sources" id="sources-list"></ol>
+    </details>
+    <div class="foot-row"><button type="button" class="btn btn-quiet" data-testid="lc-reset">모두 지우기</button><span class="muted">이 브라우저에 저장한 답을 지우고 처음으로 가요.</span></div>
+  </div>
+</footer>
+<span class="sr glyphs" aria-hidden="true">§·—…→⌘⌥①②③④─✓「」가각간갈감값강같개객거건걸검것게겠겨결겼경계고곧골곳공과관광괜교구국군굵권규그근글금급기긴길까깐꺼께꼴꾸꾼꿔뀌뀐끌끝끼나난날남내낸냐너넘넣넷년노놓누눌느는능니닌님닙다단담답당닿대더덮데도돈돌동돼됐되된될됨됩두둘둬뒤드든들등디따때떤또뛰뛴뜻라락람랐랑래랜러럼렀렇레렌려령로록롬료루류률르른를름리릭린림립릿링마막만말망매맥맨머먼멈메며면멸명모목몰못무묶문물미민믿밀및바박밖받발밝방배백버번벌법베벤변별보복본볼봐봤부분불붙브블비빈빌빠빨빼뺀뽑사산살삽상새생서선설성세센셀셋션소속손솔송쇄쇠수순술쉬쉽스슨습승시식신실심써쓰쓴쓸씀씩아안않알압았앞액앱야약양어언업없엇었에엔여연열영예옛오온올옮옵와완외요용우운울움원웹위유으은을음의이인일읽임입있자작잠잡장재저적전절점접정제젝젯져졌조주준줄중증지직진질짐집짜째쪽차찮참찾채책챙처천철첫청체쳐촉최추축출취츠치칙친침칩칭카칸켜켰코콘쿠크클키킬탁태택탭터테토톡통트튼틀팀파판팔팸페편폐포폭폰폴표푼풀품프플피필하한할함합항해했행향헤혀현형혜호홈화확환활회횟후훅훔휴흔히 ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789</span>
+</body>
+</html>
