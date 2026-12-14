@@ -1,4 +1,4 @@
-:root{--ink:#16181d;--sub:#5b6270;--line:#e6e8ec;--bg:#fbfbf9;--accent:#2f5bff;--soft:#eef2ff}
+:root{--ink:#16181d;--sub:#5b6270;--line:#e6e8ec;--bg:#fbfbf9;--accent:#2a2724;--soft:#f3f1ec}
 *{box-sizing:border-box}
 body{margin:0;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--ink);background:var(--bg);line-height:1.75;word-break:keep-all}
 .wrap{max-width:760px;margin:0 auto;padding:0 20px}
@@ -13,3 +13,10 @@ p code,li code{background:var(--soft);padding:1px 6px;border-radius:6px;font-siz
 .box{background:#fff;border:2px solid var(--accent);border-radius:16px;padding:22px;margin:44px 0}
 .cta{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:12px;margin-top:8px}
 footer{padding:36px 0 60px;border-top:1px solid var(--line);font-size:13px;color:var(--sub);margin-top:40px}
+.list{padding-left:20px;margin:8px 0 16px}
+.list li{margin:2px 0}
+.facts{margin:8px 0 0;border-top:1px solid var(--line)}
+.facts div{display:flex;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.facts dt{width:120px;flex:none;color:var(--sub)}
+.facts dd{margin:0}
+.facts a{color:inherit}
